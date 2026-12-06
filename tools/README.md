@@ -8,9 +8,10 @@ artifact. Full design: `../DOCS/ARCHITECTURE.md`; onboarding a project:
 ## Usage
 
 ```bash
-python3 tools/ingest.py --selftest          # plant-a-secret gate test
+python3 tools/ingest.py --selftest          # gate tests: plant-a-secret + publish gate
 python3 tools/ingest.py run                 # ingest BunnyBridge
 python3 tools/ingest.py run --project <slug>
+python3 tools/ingest.py run --all           # build every registered project
 python3 tools/privacy_scan.py <file>...     # scan files by hand
 ```
 
@@ -44,7 +45,35 @@ source repository (path in `projects.yaml`).
 7. **validate** checks frontmatter completeness, the internal link
    graph (pages and heading fragments), and leftover source markup.
 8. **emit** writes the project's MDX pages, regenerates its navigation
-   group in `docs.json`, its `llms.txt`, and `projects.json`.
+   group in `docs.json`, its `llms.txt`, and `projects.json` — but only
+   for a *selected* project (see the publish gate below). Unselected
+   projects emit into `tools/.staging/<slug>/` and nowhere else. After
+   emitting, a self-check fails the run if any unselected project's
+   slug appears in `docs.json` or its output path exists in the tree.
+
+## The publish gate
+
+Every registered project is built on a run — synced, filtered,
+scanned (both privacy gates), converted, validated. Building is not
+publishing. A project is *selected* to publish when:
+
+1. the `PUBLISH_PROJECTS` environment variable is set — it wins, and
+   only the comma-separated slugs it lists are selected
+   (`PUBLISH_PROJECTS=bunnybridge python3 tools/ingest.py run --all`;
+   set-but-empty selects nothing); or
+2. its `publish` flag in `projects.yaml` is `true`. The flag defaults
+   to **false**: a new or unflagged project is built but never
+   published.
+
+Selected projects emit into the repo tree exactly as described above.
+Unselected projects emit into `tools/.staging/<slug>/` — gitignored,
+and listed in `.mintignore` so Mintlify never sees it either — with no
+navigation entry and no `projects.json` entry. The run report records
+each project's `publish` decision and what decided it
+(`publish_decided_by`: `env PUBLISH_PROJECTS` or
+`registry publish flag`). The privacy scan runs on every project
+regardless of selection — private documents get scanned too; that is
+the point of building them locally.
 
 ## The privacy gate
 
@@ -59,4 +88,7 @@ that cries wolf gets ignored.
 memory from fragments, written to a temp file outside this repo, then
 deleted) must be caught in every category, and the clean fixture in
 `fixtures/` must pass untouched. See `fixtures/README.md` for why no
-poisoned fixture is committed to this public repo.
+poisoned fixture is committed to this public repo. The self-test also
+proves the publish gate in a throwaway repo: an unselected fixture
+project builds into staging only, and `PUBLISH_PROJECTS` flips it to
+published.

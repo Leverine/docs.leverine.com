@@ -7,11 +7,22 @@
 # status records intent: published | planned | internal | excluded —
 # non-published projects stay in the registry with their reason, so the
 # registry doubles as the record of what we chose not to publish.
+#
+# publish (per project, DEFAULT FALSE) is the publish gate: every
+# registered project is built (synced, privacy-scanned, converted),
+# but only a selected project is emitted into this repo's tree, its
+# navigation, and projects.json. An unselected project builds into the
+# gitignored staging area (tools/.staging/<slug>/) only, so private
+# projects' documents can be built and scanned locally without ever
+# being published. The PUBLISH_PROJECTS environment variable
+# (comma-separated slugs) overrides these flags for a single run:
+# listed slugs publish, all other registered projects do not.
 projects:
   - slug: bunnybridge
     name: BunnyBridge
     category: software # service | software | game
     status: published
+    publish: true
     repository: Leverine/Leverine-BunnyBridge
     defaultVersion: "0.4.10"
     path: bunnybridge

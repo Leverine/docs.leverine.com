@@ -13,7 +13,9 @@ into this repo. Steps per project, in order:
            portal link rewriting, and currency refresh
   scan     privacy scan of the converted output (HARD GATE, again)
   validate frontmatter, internal link graph, leftover-markup checks
-  emit     write pages + navigation + AI-readable artifacts
+  emit     selected projects: write pages + navigation + AI-readable
+           artifacts into the repo tree. Unselected projects build into
+           the gitignored staging area only (the publish gate below).
 
 Any gate failure stops that project; nothing is auto-redacted. The
 pipeline never writes to a source repository.
@@ -25,7 +27,9 @@ Usage:
 import argparse
 import datetime
 import json
+import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -54,6 +58,86 @@ def get_project(slug):
         if proj["slug"] == slug:
             return proj
     raise SystemExit(f"no project {slug!r} in projects.yaml")
+
+
+# ---------------------------------------------------------------- publish gate
+#
+# Kev's rule (2026-12-06): build every registered project's documents,
+# publish only the selected ones — so private projects' docs can be
+# built and privacy-scanned locally without ever being published.
+# Selection has two layers:
+#
+#   1. The PUBLISH_PROJECTS environment variable (comma-separated
+#      slugs), when set, wins outright: listed projects publish, every
+#      other registered project does not. Set-but-empty publishes
+#      nothing.
+#   2. Otherwise the registry's per-project `publish` flag decides, and
+#      the flag DEFAULTS TO FALSE: a project with no flag (including
+#      every newly registered project) is built but never published.
+#
+# An unselected project is still synced, filtered, scanned (both
+# privacy gates) and converted; only emit changes. Its pages land in
+# the gitignored staging area (tools/.staging/<slug>/), and it gets no
+# docs.json navigation entry, no projects.json entry, and no files in
+# the repo tree.
+
+def decide_publish(project):
+    """Return (publish: bool, decided_by: str) for one registry entry."""
+    env = os.environ.get("PUBLISH_PROJECTS")
+    if env is not None:
+        selected = {s.strip() for s in env.split(",") if s.strip()}
+        return project["slug"] in selected, "env PUBLISH_PROJECTS"
+    return bool(project.get("publish", False)), "registry publish flag"
+
+
+def _all_strings(node):
+    if isinstance(node, str):
+        yield node
+    elif isinstance(node, dict):
+        for value in node.values():
+            yield from _all_strings(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from _all_strings(value)
+
+
+def verify_publish_gate():
+    """Belt-and-braces check, run after every emit: fail if any
+    unselected project leaks onto the published surface — its slug in
+    docs.json, files under its output path in the working tree, or its
+    path tracked in git."""
+    errors = []
+    nav_strings = []
+    docs_json_path = REPO / "docs.json"
+    if docs_json_path.exists():
+        try:
+            nav_strings = list(_all_strings(
+                json.loads(docs_json_path.read_text(encoding="utf-8"))))
+        except json.JSONDecodeError:
+            errors.append("docs.json does not parse — cannot verify gate")
+    in_git = subprocess.run(
+        ["git", "-C", str(REPO), "rev-parse", "--is-inside-work-tree"],
+        capture_output=True, text=True).returncode == 0
+    for proj in load_registry():
+        publish, _decided_by = decide_publish(proj)
+        if publish:
+            continue
+        slug, path = proj["slug"], proj["path"].strip("/")
+        if any(s == slug or s.startswith(path + "/") or s.startswith(slug + "/")
+               for s in nav_strings):
+            errors.append(f"{slug}: unselected project appears in docs.json")
+        out_dir = REPO / path
+        if out_dir.is_dir() and any(out_dir.iterdir()):
+            errors.append(
+                f"{slug}: unselected project has files in the repo tree ({path}/)")
+        if in_git:
+            tracked = subprocess.run(
+                ["git", "-C", str(REPO), "ls-files", "--", path],
+                capture_output=True, text=True).stdout.strip()
+            if tracked:
+                errors.append(
+                    f"{slug}: unselected project is tracked in git under {path}/")
+    return errors
 
 
 # ---------------------------------------------------------------- self-test
@@ -105,8 +189,98 @@ def cmd_selftest():
         ok = False
         for h in clean_hits:
             print(f"    FALSE POSITIVE {h['pattern']} line {h['line']}")
+    if not selftest_publish_gate():
+        ok = False
     print("SELFTEST", "PASS" if ok else "FAIL")
     return 0 if ok else 1
+
+
+def selftest_publish_gate():
+    """Prove the publish gate both ways, in a throwaway repo built in a
+    temp dir: an unselected fixture project must build into staging
+    only (no repo-tree output, no docs.json entry, no projects.json
+    entry), and PUBLISH_PROJECTS must flip it to published."""
+    global REPO, STAGING
+    import contextlib
+    import io
+    ok = True
+
+    def check(label, cond):
+        nonlocal ok
+        print(f"  gate {label:<42} {'ok' if cond else 'FAILED'}")
+        if not cond:
+            ok = False
+
+    real_repo, real_staging = REPO, STAGING
+    saved_env = os.environ.get("PUBLISH_PROJECTS")
+    tmp = Path(tempfile.mkdtemp(prefix="gate-selftest-"))
+    try:
+        checkout = tmp / "fixture-checkout"
+        (checkout / "docs").mkdir(parents=True)
+        (checkout / "docs" / "page-one.md").write_text(
+            "# Gate Check Page\n\nA clean fixture page about documentation "
+            "plumbing. Nothing sensitive lives here.\n", encoding="utf-8")
+        for git_args in (["init", "-q"], ["add", "-A"],
+                         ["-c", "user.email=gate@example.vars",
+                          "-c", "user.name=gate-selftest",
+                          "commit", "-qm", "fixture"]):
+            subprocess.run(["git", "-C", str(checkout)] + git_args,
+                           check=True, capture_output=True)
+        fixture = {
+            "slug": "gatecheck", "name": "GateCheck", "category": "software",
+            "status": "internal", "repository": "Leverine/GateCheck-Fixture",
+            "defaultVersion": "0.0.1", "path": "gatecheck",
+            "description": "Fixture project for the publish-gate self-test.",
+            "docs": {"source": "docs", "local_checkout": str(checkout),
+                     "include": ["page-one.md"], "exclude": [],
+                     "page_map": {"page-one.md": "page-one"},
+                     "nav": {"group": "GateCheck", "order": ["page-one"]}},
+        }
+        REPO = tmp / "repo"
+        REPO.mkdir()
+        STAGING = REPO / "tools" / ".staging"
+        (REPO / "projects.yaml").write_text(
+            yaml.safe_dump({"projects": [fixture]}, sort_keys=False),
+            encoding="utf-8")
+        (REPO / "docs.json").write_text(
+            json.dumps({"navigation": {"pages": []}}, indent=2) + "\n",
+            encoding="utf-8")
+
+        def run_fixture():
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                return cmd_run("gatecheck")
+
+        os.environ.pop("PUBLISH_PROJECTS", None)
+        rc = run_fixture()
+        staged = STAGING / "gatecheck" / "page-one.mdx"
+        pj = REPO / "projects.json"
+        check("unselected run succeeds", rc == 0)
+        check("unselected builds into staging", staged.exists())
+        check("unselected has no repo-tree output",
+              not (REPO / "gatecheck").exists())
+        check("unselected absent from docs.json",
+              "gatecheck" not in (REPO / "docs.json").read_text(encoding="utf-8"))
+        check("unselected absent from projects.json",
+              not pj.exists() or "gatecheck" not in pj.read_text(encoding="utf-8"))
+
+        os.environ["PUBLISH_PROJECTS"] = "gatecheck"
+        rc = run_fixture()
+        check("env-selected run succeeds", rc == 0)
+        check("env-selected publishes pages",
+              (REPO / "gatecheck" / "page-one.mdx").exists())
+        check("env-selected enters docs.json",
+              "gatecheck/page-one" in (REPO / "docs.json").read_text(encoding="utf-8"))
+        check("env-selected enters projects.json",
+              pj.exists() and "gatecheck" in pj.read_text(encoding="utf-8"))
+    finally:
+        REPO, STAGING = real_repo, real_staging
+        if saved_env is None:
+            os.environ.pop("PUBLISH_PROJECTS", None)
+        else:
+            os.environ["PUBLISH_PROJECTS"] = saved_env
+        shutil.rmtree(tmp, ignore_errors=True)
+    return ok
 
 
 # ---------------------------------------------------------------- sync/discover/filter
@@ -444,8 +618,15 @@ def validate_project(project, pages):
 
 # ---------------------------------------------------------------- emit
 
-def emit_project(project, pages, sha):
-    out_dir = REPO / project["path"]
+def emit_project(project, pages, sha, publish=True):
+    if publish:
+        out_dir = REPO / project["path"]
+    else:
+        # Publish gate: an unselected project builds into the gitignored
+        # staging area only — no repo tree, no navigation, no index.
+        out_dir = STAGING / project["slug"]
+        if out_dir.exists():
+            shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     for p in pages:
         (out_dir / f"{p['slug']}.mdx").write_text(p["mdx"], encoding="utf-8")
@@ -455,6 +636,11 @@ def emit_project(project, pages, sha):
     for p in pages:
         lines.append(f"- [{p['title']}](/{project['path']}/{p['slug']}): {p['desc']}")
     (out_dir / "llms.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    if not publish:
+        print(f"publish gate: {project['slug']} is not selected — built "
+              f"into staging only ({out_dir.relative_to(REPO)}), "
+              "nothing published")
+        return
 
     docs_json_path = REPO / "docs.json"
     config = json.loads(docs_json_path.read_text(encoding="utf-8"))
@@ -472,7 +658,7 @@ def emit_project(project, pages, sha):
             existing[e["slug"]] = e
     registry = []
     for proj in load_registry():
-        if proj.get("status") != "published":
+        if not decide_publish(proj)[0]:
             continue
         entry = {k: proj[k] for k in ("slug", "name", "category", "description",
                                       "repository", "defaultVersion")}
@@ -493,7 +679,9 @@ def emit_project(project, pages, sha):
 
 def cmd_run(slug):
     project = get_project(slug)
-    report = {"project": slug}
+    publish, decided_by = decide_publish(project)
+    report = {"project": slug, "publish": publish,
+              "publish_decided_by": decided_by}
     checkout, sha = sync_source(project)
     report["source_commit"] = sha
     _src_dir, included, excluded = discover(project, checkout)
@@ -540,10 +728,28 @@ def cmd_run(slug):
             print("VALIDATION:", e)
         print("VALIDATION FAIL — nothing emitted")
         return 1
-    emit_project(project, pages, sha)
+    emit_project(project, pages, sha, publish)
     report["pages_out"] = [p["slug"] for p in pages]
+    report["emitted_to"] = ("repo tree" if publish
+                            else f"staging only (tools/.staging/{slug})")
+    gate_errors = verify_publish_gate()
+    report["publish_gate_errors"] = gate_errors
     print(json.dumps(report, indent=2))
+    if gate_errors:
+        for e in gate_errors:
+            print("PUBLISH GATE FAIL:", e)
+        return 1
     return 0
+
+
+def cmd_run_all():
+    """Build every registered project; each one is publish-gated on its
+    own selection (registry flag or PUBLISH_PROJECTS)."""
+    rc = 0
+    for proj in load_registry():
+        if cmd_run(proj["slug"]) != 0:
+            rc = 1
+    return rc
 
 
 def main():
@@ -552,11 +758,14 @@ def main():
     sub = ap.add_subparsers(dest="cmd")
     runp = sub.add_parser("run")
     runp.add_argument("--project", default="bunnybridge")
+    runp.add_argument("--all", action="store_true",
+                      help="build every registered project (each one "
+                           "still publish-gated)")
     args = ap.parse_args()
     if args.selftest:
         return cmd_selftest()
     if args.cmd == "run":
-        return cmd_run(args.project)
+        return cmd_run_all() if args.all else cmd_run(args.project)
     ap.print_help()
     return 2
 
