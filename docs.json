@@ -40,6 +40,7 @@
       {
         "group": "File Handler",
         "pages": [
+          "file-handler/index",
           "file-handler/user-guide",
           "file-handler/core",
           "file-handler/module-contract"

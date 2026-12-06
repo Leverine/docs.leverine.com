@@ -79,6 +79,11 @@ projects:
   # list until the sources are scrubbed or Kev amends the gate. Hit
   # detail lives in the run report (goal workspace,
   # files/ingestion-report-slate-run-2026-12-06.md).
+  # MANUAL PAGE (Kev's direction, 2026-12-06): file-handler/index.mdx
+  # is a manually placed, name-scrubbed copy of the source README,
+  # NOT pipeline-emitted. ingest.py does not know about it: a future
+  # pipeline re-run will not regenerate it and may drop it (and its
+  # docs.json entry). Do not rely on the pipeline to preserve it.
   - slug: file-handler
     name: File Handler
     category: software
