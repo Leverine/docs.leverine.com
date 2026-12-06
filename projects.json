@@ -52,7 +52,9 @@
       "description": "Capture Vault \u2014 a Quest app that moves headset captures to your own destinations, with every copy verified before anything is deleted.",
       "repository": "Leverine/Capture-Vault",
       "defaultVersion": "0.3.0",
-      "url": "/capture-vault"
+      "url": "/capture-vault",
+      "source_commit": "66b31c5c453f3e7450b5cbab1bbc6b9855f53b2c",
+      "last_synced": "2026-12-06"
     },
     {
       "slug": "carve",
@@ -61,7 +63,9 @@
       "description": "CARVE \u2014 a VR surf game, currently pre-release. This is its plan of record.",
       "repository": "Leverine/Leverine-Carve",
       "defaultVersion": "pre-release",
-      "url": "/carve"
+      "url": "/carve",
+      "source_commit": "99bba88b964f1eebeced0e16ce74aeb73afec047",
+      "last_synced": "2026-12-06"
     },
     {
       "slug": "launcher",
@@ -70,16 +74,9 @@
       "description": "Leverine Launcher \u2014 the home-screen launcher that brings Leverine apps and devices together.",
       "repository": "Leverine/Leverine-Launcher",
       "defaultVersion": "0.2.0",
-      "url": "/launcher"
-    },
-    {
-      "slug": "threshold",
-      "name": "Threshold",
-      "category": "game",
-      "description": "Threshold \u2014 the native Quest port of Threshold XR, the passthrough horror game where anything you look away from walks toward you.",
-      "repository": "Leverine/Leverine-Threshold",
-      "defaultVersion": "0.1.0",
-      "url": "/threshold"
+      "url": "/launcher",
+      "source_commit": "c76d4215835415bd50bb8f2cdf8121e4b55bd1e0",
+      "last_synced": "2026-12-06"
     },
     {
       "slug": "threshold-xr",

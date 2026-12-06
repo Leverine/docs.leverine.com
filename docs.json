@@ -32,28 +32,52 @@
         ]
       },
       {
-        "group": "File Handler",
-        "pages": [
-          "file-handler/user-guide"
-        ]
-      },
-      {
-        "group": "Leverine Licensing",
-        "pages": [
-          "licensing/packages",
-          "licensing/licence-verify"
-        ]
-      },
-      {
         "group": "Licensing Client",
         "pages": [
           "licensing-client/index"
         ]
       },
       {
+        "group": "File Handler",
+        "pages": [
+          "file-handler/user-guide",
+          "file-handler/core",
+          "file-handler/module-contract"
+        ]
+      },
+      {
+        "group": "Leverine Licensing",
+        "pages": [
+          "licensing/index",
+          "licensing/packages",
+          "licensing/licence-verify",
+          "licensing/catalogue-bunnybridge",
+          "licensing/plan"
+        ]
+      },
+      {
+        "group": "Capture Vault",
+        "pages": [
+          "capture-vault/spec"
+        ]
+      },
+      {
+        "group": "Carve (pre-release)",
+        "pages": [
+          "carve/plan"
+        ]
+      },
+      {
         "group": "Threshold XR",
         "pages": [
-          "threshold-xr/index"
+          "threshold-xr/index",
+          "threshold-xr/changelog"
+        ]
+      },
+      {
+        "group": "Leverine Launcher",
+        "pages": [
+          "launcher/index"
         ]
       }
     ],

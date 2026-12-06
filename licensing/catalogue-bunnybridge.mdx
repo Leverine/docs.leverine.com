@@ -1,0 +1,93 @@
+---
+title: BunnyBridge catalogue — prepared 2026-12-05; issuer live 2026-12-05 (checkout
+  pending)
+description: Leverine Licensing — licence keys, activation, and verification for Leverine
+  products, signed with ML-DSA.
+source_repo: Leverine/Leverine-Licensing
+source_path: docs/catalogue-bunnybridge.md
+source_commit: 7ac3cc9b01e22b73b5c4be8ce1976c11c6391dd1
+synced_at: '2026-12-06'
+---
+
+# BunnyBridge catalogue — prepared 2026-12-05; issuer live 2026-12-05 (checkout pending)
+
+The BunnyBridge product definition for the issuer, prepared ahead of selling: product row, plan config, and the Paddle price mappings the webhook path will resolve. The Paddle products were created in Kev’s live Paddle account on 2026-12-05 (IDs recorded below). The issuer side went live the same day — production D1 rows plus Worker 0.4.5 (docs/journal-bunnybridge-golive.md). Only checkout (step 5) remains. The go-live steps are at the bottom. Prices are Kev’s, approved 2026-12-05 on the pricing benchmark’s recommendation (docs: pricing-benchmark-2026-12-05 in the BunnyBridge goal record).
+
+## Why migration 0006 exists
+
+The catalogue until now was subscriptions all the way down, and migration 0005’s `billing_period` knew only `monthly` and `annual`. BunnyBridge’s unlock and Founder licence are one-time purchases whose licences must never expire (lifetime of the product). Migration `0006_one_time.sql` widens the period CHECK to include `one_time` (table rebuild; existing rows copied verbatim), and issuance treats `one_time` as **no term**: the licence row keeps `expires_at` NULL, which `deriveState` already reads as never expiring. Tokens still carry the plan’s 30-day TTL and are re-minted on refresh while the licence is active. One-time prices are excluded from the subscription renewal path: every one-time purchase issues its own licence.
+
+## Product
+
+| Field      | Value                   |
+|------------|-------------------------|
+| id         | `bunnybridge`           |
+| name       | `BunnyBridge`           |
+| key prefix | `LVN-` (issuer default) |
+
+Plan config (the `products.config` JSON):
+
+``` json
+{
+  "plans": {
+    "unlock":  { "deviceCap": 3, "tokenTtlSeconds": 2592000,
+                 "features": ["unlock"] },
+    "founder": { "deviceCap": 3, "tokenTtlSeconds": 2592000,
+                 "features": ["unlock", "founder", "early_access"] },
+    "hosted":  { "deviceCap": 3, "tokenTtlSeconds": 2592000,
+                 "features": ["hosted_relay", "hosted_hub"] }
+  }
+}
+```
+
+- **unlock** — the CAD \$6.99 lifetime unlock: persistent tokens, easy Share, self-hosted Tunnel 2 / WireGuard transport. Feat `unlock`.
+- **founder** — the CAD \$24.99 Founder licence: the same unlock, plus the `founder` marker feat in the licence’s token claims (the app renders the marker from it) and `early_access` (first access to new transports). Same perpetual term.
+- **hosted** — the hosted-services subscription (Mode 2 relay + Leverine WireGuard hub entitlement): feats `hosted_relay`, `hosted_hub`. Monthly prices issue a rolling calendar month, annual a full year up front (migration 0005 terms).
+
+## Paddle products and prices — LIVE (created 2026-12-05)
+
+| Paddle product | Product ID | Price ID | Price | Amount | Maps to (product, tier, period) |
+|----|----|----|----|----|----|
+| BunnyBridge | `pro_01m947jgp11ggyg02rtfmkwjtj` | `pri_01m947k9gh2epckag3m559cw6s` | one-time | CAD \$6.99 | bunnybridge / unlock / one_time |
+| BunnyBridge Founder | `pro_01m947km9nsg6xjcafy3nf1qen` | `pri_01m947m8pr3ggnpw20adkfwt5k` | one-time | CAD \$24.99 | bunnybridge / founder / one_time |
+| BunnyBridge Hosted | `pro_01m947mmgp1a8yr825t7bvk70f` | `pri_01m947nkfr0mkhx4z3w3m9p5q7` | recurring monthly | CAD \$2.99/mo | bunnybridge / hosted / monthly |
+| BunnyBridge Hosted | `pro_01m947mmgp1a8yr825t7bvk70f` | `pri_01m947nyw1s8vkh7f6s9jv7k4h` | recurring annual | CAD \$29.99/yr | bunnybridge / hosted / annual |
+
+Created in the live Paddle account (dashboard, Live environment) on 2026-12-05 and verified there. These are the IDs the production `paddle_prices` rows must carry at go-live.
+
+**Currency — settled (Kev, 2026-12-05):** all BunnyBridge prices are charged in **CAD**. The unlock was the only USD-anchored price: US \$4.99 converts at USD/CAD 1.4235 (checked 2026-12-05) to CAD \$7.10, and the charged price point is set at **CAD \$6.99**. Founder stays CAD \$24.99; hosted stays CAD \$2.99/mo and CAD \$29.99/yr. (The older live catalogue — Leverine Licensing tiers, PVEZ-v2 — remains priced in USD; this decision covers BunnyBridge’s prices.)
+
+Dev placeholder rows (the dev catalogue’s `pri_placeholder_*` convention; used by `test/one-time.test.ts`):
+
+| price_id                       | tier    | billing_period |
+|--------------------------------|---------|----------------|
+| `pri_placeholder_bb_unlock`    | unlock  | one_time       |
+| `pri_placeholder_bb_founder`   | founder | one_time       |
+| `pri_placeholder_bb_hosted_mo` | hosted  | monthly        |
+| `pri_placeholder_bb_hosted_yr` | hosted  | annual         |
+
+## Dev seed SQL (dev D1 only — never production)
+
+``` sql
+INSERT INTO products (id, name, config) VALUES (
+  'bunnybridge', 'BunnyBridge',
+  '{"plans":{"unlock":{"deviceCap":3,"tokenTtlSeconds":2592000,"features":["unlock"]},"founder":{"deviceCap":3,"tokenTtlSeconds":2592000,"features":["unlock","founder","early_access"]},"hosted":{"deviceCap":3,"tokenTtlSeconds":2592000,"features":["hosted_relay","hosted_hub"]}}}'
+);
+INSERT INTO paddle_prices (price_id, product_id, tier, billing_period) VALUES
+  ('pri_placeholder_bb_unlock', 'bunnybridge', 'unlock', 'one_time'),
+  ('pri_placeholder_bb_founder', 'bunnybridge', 'founder', 'one_time'),
+  ('pri_placeholder_bb_hosted_mo', 'bunnybridge', 'hosted', 'monthly'),
+  ('pri_placeholder_bb_hosted_yr', 'bunnybridge', 'hosted', 'annual');
+```
+
+## Go-live steps (see the prep journal + the go-live journal)
+
+1.  **Kev:** decide the unlock’s charge currency — **DONE 2026-12-05: all BunnyBridge prices are charged in CAD; the unlock is CAD \$6.99** (US \$4.99 anchor converted at USD/CAD 1.4235, price-point rounded).
+2.  **Kev (Paddle dashboard/API):** create the Paddle products and prices — **DONE 2026-12-05.** Created and verified in the live account: “BunnyBridge” (`pro_01m947jgp11ggyg02rtfmkwjtj`) one-time CAD \$6.99 (`pri_01m947k9gh2epckag3m559cw6s`); “BunnyBridge Founder” (`pro_01m947km9nsg6xjcafy3nf1qen`) one-time CAD \$24.99 (`pri_01m947m8pr3ggnpw20adkfwt5k`); “BunnyBridge Hosted” (`pro_01m947mmgp1a8yr825t7bvk70f`) CAD \$2.99/mo (`pri_01m947nkfr0mkhx4z3w3m9p5q7`) + CAD \$29.99/yr (`pri_01m947nyw1s8vkh7f6s9jv7k4h`). Full mapping in the Paddle table above.
+3.  Apply migration 0006 to production D1 (with the standing backup-first rule), insert the product row + the four live price rows with the live `pri_` ids recorded above, read back row for row — **DONE 2026-12-05** (docs/journal-bunnybridge-golive.md): backup `backup-20261205-pre-bunnybridge-golive.sql` taken and verified first; migration 0006 applied with all 12 existing rows carried across verbatim; the `bunnybridge` product row and the four live price rows inserted and read back row for row. Production holds 3 products and 16 price rows.
+4.  Deploy the Worker build carrying 0006 support to production — **DONE 2026-12-05:** Worker **0.4.5**, version id `a67a02da-0c4a-4446-a08d-f1108568f85c`; 97/97 tests green before deploy; /health reports production on the new build and /v1/keys still serves the ceremony fingerprint.
+5.  Wire checkout (Paddle checkout links/overlay on the sales pages), then the real-money acceptance purchase end to end.
+
+---
+
+*Source: Leverine/Leverine-Licensing@7ac3cc9 — `docs/catalogue-bunnybridge.md`.*

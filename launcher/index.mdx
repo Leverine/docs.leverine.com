@@ -1,0 +1,63 @@
+---
+title: Leverine Launcher
+description: Leverine Launcher — the home-screen launcher that brings Leverine apps
+  and devices together.
+source_repo: Leverine/Leverine-Launcher
+source_path: README.md
+source_commit: c76d4215835415bd50bb8f2cdf8121e4b55bd1e0
+synced_at: '2026-12-06'
+---
+
+# Leverine Launcher
+
+A simple app-list launcher panel for Meta Quest headsets — one place that lists every launchable app on the headset (icon + name) and launches it on tap, so sideloaded apps stop hiding in the system’s “Unknown Sources” corner.
+
+A Leverine product. Version 0.2.0.
+
+## What it does
+
+- Lists all apps that answer a MAIN/LAUNCHER intent, with icons
+- Sections: Favourites, Your apps, Panels & dialogs (vrshell activities), System apps, Hidden apps (no launchable screen), and Hidden by you
+- Favourites: long-press any app to star it; favourites get their own section at the top and a star badge everywhere else
+- Persistent sorting (app-bar sort button): Favourites first (the default; Leverine apps first, then A-Z), Name (A-Z), Recently launched, Recently installed - the choice persists
+- Hide apps you never use (long-press -\> Hide); they move to “Hidden by you”, where a tap offers Unhide
+- Long-press menu per app: Launch, favourite, hide/unhide, app info
+- Search/filter field and a refresh button
+- Tap an app to launch it
+
+Favourites, hidden apps, sort mode and launch history persist in the app’s own SharedPreferences (via the Kotlin bridge) - local state only, no new permissions in either flavour.
+
+## Flavours
+
+Two builds from one codebase (Gradle flavour dimension `channel`); the manifest is the only difference — no code forks:
+
+| Flavour | applicationId | QUERY_ALL_PACKAGES | For |
+|----|----|----|----|
+| `sideload` | `com.leverine.launcher` | yes | Kev’s own headsets — full package visibility |
+| `store` | `com.leverine.launcher.store` | **no** | Horizon Store candidate — visibility via `<queries>` MAIN/LAUNCHER only |
+
+`QUERY_ALL_PACKAGES` fails Horizon Store upload automatically, so it lives only in the sideload flavour’s manifest (`android/app/src/sideload/`). The store flavour enumerates the same MAIN/LAUNCHER query; the OS just filters it to the declared `<queries>` pattern — which is all a launcher lists anyway. Its label reads “Leverine Launcher (Store)” so the two builds can be told apart on one headset while testing.
+
+`tools/check_manifests.sh` enforces the split: it fails if a built store APK declares the permission or a sideload APK lacks it.
+
+## How it’s built
+
+- Flutter panel app (2D) for Horizon OS — Quest 2 / 3 / 3S / Pro
+- namespace / MainActivity package are `com.leverine.launcher` (the store flavour’s applicationId gains a `.store` suffix)
+- The app list and launching go through a small Kotlin `MethodChannel` (`com.leverine.launcher/apps`) in `MainActivity`: `listApps` (PackageManager MAIN/LAUNCHER query, label + 96px PNG icon per package) and `launchApp(packageName)`
+- arm64-only release builds; release signing from `~/leverine-signing/key.properties` on the build machine — the same signer as every other Leverine release
+
+## Build
+
+``` sh
+flutter build apk --release --flavor sideload --target-platform android-arm64
+flutter build apk --release --flavor store    --target-platform android-arm64
+tools/check_manifests.sh
+adb install -r build/app/outputs/flutter-apk/app-sideload-release.apk
+```
+
+See `docs/journal-favourites.md` for the favourites / sorting / hide chunk, `docs/journal-chunk1.md` for the first build journal and `docs/journal-store-flavour.md` for the flavour split, its verification evidence, and the honest capability delta between the flavours.
+
+---
+
+*Source: Leverine/Leverine-Launcher@c76d421 — `README.md`.*

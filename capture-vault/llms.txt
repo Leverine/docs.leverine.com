@@ -1,0 +1,10 @@
+# Capture Vault
+
+> Capture Vault — a Quest app that moves headset captures to your own destinations, with every copy verified before anything is deleted.
+
+Documentation: https://docs.leverine.com/capture-vault
+Source: Leverine/Capture-Vault@66b31c5
+
+## Pages
+
+- [Capture Vault — End-to-End Specification](/capture-vault/spec): Capture Vault — a Quest app that moves headset captures to your own destinations, with every copy verified before anything is deleted.

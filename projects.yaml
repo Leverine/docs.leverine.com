@@ -89,23 +89,28 @@ projects:
     path: file-handler
     description: "Leverine File Handler — the mobile file manager: an encrypted vault, browsing, and real background transfers between your devices."
     docs:
-      source: docs/user-guide
+      source: .
       local_checkout: ~/leverine-docs-src/Leverine-File-Handler
       include:
-        - USER_GUIDE.md
-      # Gate-excluded 2026-12-06 (outside this source dir, recorded
-      # here): README.md (personal-data), CHANGELOG.md (personal-data,
-      # machine-hostname, email-address), docs/core.md (personal-data),
-      # docs/module-contract.md (personal-data). The rest of the repo
-      # is build-internal (chunk briefs, journals) and stays out by
-      # allowlist.
+        - docs/user-guide/USER_GUIDE.md
+        - docs/core.md
+        - docs/module-contract.md
+      # Gate-excluded (verified against the amended gate, 2026-12-06):
+      # README.md (personal-data: the full legal name in the copyright
+      # line) and CHANGELOG.md (machine-hostname x2, plus an unlisted
+      # leverine.com address). The rest of the repo is build-internal
+      # (chunk briefs, journals) and stays out by allowlist.
       exclude: []
       page_map:
-        USER_GUIDE.md: user-guide
+        docs/user-guide/USER_GUIDE.md: user-guide
+        docs/core.md: core
+        docs/module-contract.md: module-contract
       nav:
         group: File Handler
         order:
           - user-guide
+          - core
+          - module-contract
   - slug: licensing
     name: Leverine Licensing
     category: service
@@ -116,28 +121,37 @@ projects:
     path: licensing
     description: "Leverine Licensing — licence keys, activation, and verification for Leverine products, signed with ML-DSA."
     docs:
-      source: packages
+      source: .
       local_checkout: ~/leverine-docs-src/Leverine-Licensing
       include:
         - README.md
-        - licence-verify/README.md
+        - docs/PLAN.md
+        - docs/catalogue-bunnybridge.md
+        - packages/README.md
+        - packages/licence-verify/README.md
       # Hard exclusions, decided before the scanner (outside this
       # source dir, recorded here): docs/runbook-key-ceremony.md,
       # docs/ops-inventory.md, docs/uptime-probe.md, all docs/journal*,
       # docs/ferret-audit-2026-11-27.md, .agents/skills/**, and anything
       # key-, seed-, token-, or webhook-related.
-      # Gate-excluded 2026-12-06: README.md (personal-data),
-      # docs/PLAN.md (personal-data), docs/catalogue-bunnybridge.md
-      # (personal-data).
+      # The three files above the packages entries were gate-excluded
+      # on 2026-12-06 under the old personal-data pattern and pass
+      # under Kev's amended gate (2026-12-06).
       exclude: []
       page_map:
-        README.md: packages
-        licence-verify/README.md: licence-verify
+        README.md: index
+        docs/PLAN.md: plan
+        docs/catalogue-bunnybridge.md: catalogue-bunnybridge
+        packages/README.md: packages
+        packages/licence-verify/README.md: licence-verify
       nav:
         group: Leverine Licensing
         order:
+          - index
           - packages
           - licence-verify
+          - catalogue-bunnybridge
+          - plan
   - slug: licensing-client
     name: Leverine Licensing Client
     category: software
@@ -230,8 +244,13 @@ projects:
   - slug: threshold
     name: Threshold
     category: game
-    status: published
-    publish: true
+    # publish: false (2026-12-06): the project's only page (README)
+    # is still gate-blocked under the amended gate by machine-hostname
+    # hits (the imac names in its toolchain notes, README lines 29 and
+    # 36), so it has zero emitted pages and must not appear in the
+    # public index. Flip back to true once the source is scrubbed.
+    status: planned
+    publish: false
     repository: Leverine/Leverine-Threshold
     defaultVersion: "0.1.0"
     path: threshold
@@ -263,14 +282,17 @@ projects:
       local_checkout: ~/leverine-docs-src/Threshold-XR
       include:
         - README.md
-      # RUN-LAN.md is excluded by the plan. CHANGELOG.md is
-      # gate-excluded 2026-12-06 (personal-data, one hit).
+        - CHANGELOG.md
+      # RUN-LAN.md is excluded by the plan. CHANGELOG.md was
+      # gate-excluded 2026-12-06 under the old pattern and passes
+      # under Kev's amended gate (2026-12-06).
       exclude:
         - RUN-LAN.md
-        - CHANGELOG.md
       page_map:
         README.md: index
+        CHANGELOG.md: changelog
       nav:
         group: Threshold XR
         order:
           - index
+          - changelog

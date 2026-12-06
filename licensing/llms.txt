@@ -7,5 +7,8 @@ Source: Leverine/Leverine-Licensing@7ac3cc9
 
 ## Pages
 
+- [Leverine Licensing](/licensing/index): Leverine Licensing — licence keys, activation, and verification for Leverine products, signed with ML-DSA.
 - [packages/ — the integration contract, in code](/licensing/packages): Leverine Licensing — licence keys, activation, and verification for Leverine products, signed with ML-DSA.
 - [@leverine/licence-verify](/licensing/licence-verify): Leverine Licensing — licence keys, activation, and verification for Leverine products, signed with ML-DSA.
+- [BunnyBridge catalogue — prepared 2026-12-05; issuer live 2026-12-05 (checkout pending)](/licensing/catalogue-bunnybridge): Leverine Licensing — licence keys, activation, and verification for Leverine products, signed with ML-DSA.
+- [Leverine Licensing — Plan of Record](/licensing/plan): Leverine Licensing — licence keys, activation, and verification for Leverine products, signed with ML-DSA.
