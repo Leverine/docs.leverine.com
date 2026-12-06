@@ -16,6 +16,20 @@
           "index",
           "quickstart"
         ]
+      },
+      {
+        "group": "BunnyBridge",
+        "pages": [
+          "bunnybridge/index",
+          "bunnybridge/getting-started",
+          "bunnybridge/tunnel-1",
+          "bunnybridge/tunnel-2",
+          "bunnybridge/api-reference",
+          "bunnybridge/security",
+          "bunnybridge/troubleshooting",
+          "bunnybridge/faq",
+          "bunnybridge/for-agents"
+        ]
       }
     ],
     "global": {

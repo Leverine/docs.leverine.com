@@ -1,0 +1,83 @@
+---
+title: BunnyBridge
+description: 'BunnyBridge turns an Android phone into a secure bridge that AI agents
+  and chatbots can run commands through. Documentation: getting started, Tunnel 1,
+  Tunnel 2, API reference, security, troubleshooting.'
+source_repo: Leverine/Leverine-BunnyBridge
+source_path: docs/site/BunnyBridge/index.html
+source_commit: 902c77cf2fd91e0867c0bcd98326ce865b87bd07
+synced_at: '2026-12-06'
+---
+
+Your phone, as a bridge your AI can work through.
+
+## What BunnyBridge is
+
+BunnyBridge is an Android app from [Leverine](https://leverine.com) that turns a phone into a secure bridge other computers and AI assistants can run commands through.
+
+Install the app, and the phone runs a small authenticated command service as a proper Android service — no terminal, no Termux, no hand-started scripts. An AI agent can ask the phone to do things: run a command on the phone itself, report the phone's status, and (on the roadmap) reach your other machines through the phone. The app watches its own setup continuously, tells you in plain words what is missing, and fixes what it can by itself.
+
+Everything is controlled from inside the app: which tunnels are open, who holds a token, and a complete activity record of what every token did, and when. There are no BunnyBridge accounts, no analytics, and no telemetry.
+
+This documentation describes BunnyBridge **0.4.10**. Where a feature is still on the roadmap, the docs say so plainly — roadmap items are marked (Roadmap) and are not available yet.
+
+## Two tunnels in
+
+BunnyBridge serves two kinds of AI, through two separate tunnels. The tunnels have separate tokens, and a token for one tunnel never works on the other.
+
+### Tunnel 1 — the private API (Available)
+
+For your own machines and API agents: scripts, tool-calling agents, MCP clients — anything that can make an HTTP request. The bridge listens **only on the phone's Tailscale address**, so Tunnel 1 is reachable only from inside your own tailnet and is never exposed to the public internet.
+
+[Read the Tunnel 1 guide →](/bunnybridge/tunnel-1)
+
+### Tunnel 2 — the chatbot tunnel (Available)
+
+For ordinary chatbot apps (ChatGPT, Claude, and similar) whose servers cannot see a private tailnet address. Tunnel 2 is **off by default** and has two modes: a manual copy-paste relay that works with any chatbot today, and a hosted relay (in development) for a permanent connection. Advanced users can also front Tunnel 2 with their own always-on computer. Since 0.4.9 the modes are picked in the app's Chatbot Access card — a real selector, and the pick is what switches the Tunnel 2 surface on or off.
+
+[Read the Tunnel 2 guide →](/bunnybridge/tunnel-2)
+
+**New here?** Start with [Getting Started](/bunnybridge/getting-started) — install, first run, and your first command, in that order.
+
+**Are you an AI agent?** Read [For Agents](/bunnybridge/for-agents) first. It explains the connect block, the diagnosis, and the working rules in one page.
+
+## How it fits together
+
+- **One listener.** The app runs a single small HTTP service, bound to the phone's Tailscale address only. If Tailscale is down, nothing is listening anywhere — that is deliberate.
+- **Named tokens.** Every caller gets its own named token, scoped to one tunnel. Tokens are shown once when created, stored encrypted on the phone, and can be renamed, rotated, or revoked at any time.
+- **Self-diagnosis.** The app continuously checks permissions, software, and state, and shows the result on its Status screen and in the API's `/health` response — so you and your agent always read the same diagnosis. Each permission check is scoped to the Android versions where that permission exists and is measured for real, never assumed.
+- **Visibility.** The Activity screen records every command: which token, which tunnel, when, and the result. Tunnel 2 calls are flagged as public-tunnel origin.
+- **A calm interface.** The app opens on the Leverine splash, navigates with an icon-only tab bar (labels are kept as screen-reader descriptions), and carries a slim footer with the Leverine mark and the app version that slides away while you scroll and returns when you stop.
+- **Modes you pick.** Since 0.4.9, the Chatbot Access card is a three-way selector — Mode 1 relay (Tunnel 2 surface off, an Inbox button in its place), your own front door (surface on), Mode 2 hosted (listed, not yet available, not selectable). The pick drives the surface and the diagnosis; upgrades land where they were; switching never deletes tokens, the recorded address, or Inbox contents.
+- **Self-updating.** The app checks Leverine's update channel, and verifies the SHA-256 fingerprint of every download before the installer ever sees it. A download interrupted halfway is detected, thrown away, and fetched again cleanly — an update can never leave you stuck in a loop.
+
+## Price, in one paragraph
+
+BunnyBridge is **CAD \$6.99, once** — a lifetime unlock of the features that live on your phone: **persistent saved tokens** (free tokens last for the session), the **easy Share button** for sending a connect block to another device (free copies copy it by hand), and the self-hosted Tunnel 2 conveniences. The free version keeps the whole bridge working: Tunnel 1, Tunnel 2 relay mode, diagnosis, activity — all of it. During the current early direct-distribution period, builds include the purchased features unlocked.
+
+The hosted **Mode 2 relay** is different: it is a service that costs money to run every month, so when it ships it will be offered as a **subscription** — **CAD \$2.99 a month, or CAD \$29.99 a year** — separate from — and not part of — the lifetime unlock. One promise comes with it: **your price holds for as long as your subscription stays active**. If the price ever rises, it rises for new subscribers only; an active subscription keeps the price it started at.
+
+### The Founder licence
+
+There is a second way to buy the unlock: the **Founder licence, CAD \$24.99, once**. It is the *same* lifetime unlock as the CAD \$6.99 purchase — the same on-phone features, under the same lifetime terms below — with two honours added: a **founder marker** on your licence, and **first access to new transports** as they ship. It exists for the people who ask how they can support the work beyond the asking price; it buys no extra features. And the honest line, so nobody is surprised later: hosted services stay subscription-priced **even for founders** — the Founder licence is a lifetime unlock of what lives on your phone, not a prepayment for services that cost money to run every month.
+
+### What "lifetime" means, exactly
+
+<Note>
+
+"Lifetime means the lifetime of the product: your purchase unlocks these features in BunnyBridge for as long as Leverine offers and supports the app. If the app is ever discontinued, we will give at least 12 months' notice, and the last version keeps working on your devices — features that live on your phone never check in with a server to stay unlocked, so a purchase can never be switched off remotely. Services that cost money to run every month (like the hosted relay) are different: they are offered as subscriptions, are not part of any lifetime unlock, and their pricing or terms may change with notice."
+
+</Note>
+
+## What is on the roadmap
+
+- **Mode 2 hosted relay** — a Leverine-run relay the phone dials out to, so a chatbot connection becomes one permanent switch. In development.
+- **SSH jump hosts** — the phone as a jump host to your other machines (a Pi, a desktop, a server), with hosts and keys managed in the app. The `host` field already exists in the API; the host management behind it arrives in this phase.
+- **WireGuard transport** — a second Tunnel 1 transport that needs no account with anyone, alongside today's Tailscale transport.
+- **Store listings** — F-Droid first, then Google Play, when the product is ready for them.
+
+None of the above is required for the bridge to be useful today: Tunnel 1 over Tailscale and Tunnel 2 relay mode are complete and working.
+
+---
+
+*Source: Leverine/Leverine-BunnyBridge@902c77c — `docs/site/BunnyBridge/index.html`.*

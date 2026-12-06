@@ -1,0 +1,16 @@
+{
+  "generated_by": "tools/ingest.py",
+  "projects": [
+    {
+      "slug": "bunnybridge",
+      "name": "BunnyBridge",
+      "category": "software",
+      "description": "BunnyBridge turns an Android phone into a secure bridge that AI agents and chatbots can run commands through.",
+      "repository": "Leverine/Leverine-BunnyBridge",
+      "defaultVersion": "0.4.10",
+      "url": "/bunnybridge",
+      "source_commit": "902c77cf2fd91e0867c0bcd98326ce865b87bd07",
+      "last_synced": "2026-12-06"
+    }
+  ]
+}

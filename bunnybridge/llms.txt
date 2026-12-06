@@ -1,0 +1,18 @@
+# BunnyBridge
+
+> BunnyBridge turns an Android phone into a secure bridge that AI agents and chatbots can run commands through.
+
+Documentation: https://docs.leverine.com/bunnybridge
+Source: Leverine/Leverine-BunnyBridge@902c77c
+
+## Pages
+
+- [BunnyBridge](/bunnybridge/index): BunnyBridge turns an Android phone into a secure bridge that AI agents and chatbots can run commands through. Documentation: getting started, Tunnel 1, Tunnel 2, API reference, security, troubleshooting.
+- [Getting started](/bunnybridge/getting-started): Install BunnyBridge, run the permission walk-through, get connected, and run your first command — about five minutes.
+- [Tunnel 1 — the private API](/bunnybridge/tunnel-1): Tunnel 1 is how your own machines and API agents talk to the phone: directly, over your tailnet, with nothing exposed to the public internet.
+- [Tunnel 2 — the chatbot tunnel](/bunnybridge/tunnel-2): Tunnel 2 lets chatbot apps like ChatGPT reach your phone: Mode 1 manual relay (free), your own front door via Cloudflare Tunnel (advanced), or the hosted Mode 2 relay (subscription, in development).
+- [API reference](/bunnybridge/api-reference): The complete BunnyBridge API: Tunnel 1 and Tunnel 2 endpoints, request and response shapes, limits, and every error.
+- [Security](/bunnybridge/security): BunnyBridge's security model on one page: one privately bound listener, two strictly separated tunnels, the full token lifecycle, and what Tunnel 2 can and cannot reach.
+- [Troubleshooting](/bunnybridge/troubleshooting): Start with the diagnosis: every BunnyBridge readiness item and its fix, plus the 403, nothing-answers, chatbot-connection, and interrupted-update cases.
+- [FAQ](/bunnybridge/faq): Frequently asked questions about BunnyBridge: what it does, what it costs, tokens, updates, and what is still on the roadmap.
+- [For agents](/bunnybridge/for-agents): If you are an AI whose user runs BunnyBridge, this page is yours: the two tunnels, the connect block, the diagnosis, failure meanings, and the working rules.

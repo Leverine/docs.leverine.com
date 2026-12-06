@@ -1,0 +1,103 @@
+---
+title: FAQ
+description: 'Frequently asked questions about BunnyBridge: what it does, what it
+  costs, tokens, updates, and what is still on the roadmap.'
+source_repo: Leverine/Leverine-BunnyBridge
+source_path: docs/site/BunnyBridge/faq.html
+source_commit: 902c77cf2fd91e0867c0bcd98326ce865b87bd07
+synced_at: '2026-12-06'
+---
+
+Frequently asked questions. Tap a question to open its answer.
+
+## The basics
+
+<Accordion title="What does BunnyBridge actually do?">
+
+It runs a small, authenticated command service on your Android phone. Your own machines and AI agents (Tunnel 1, over your private tailnet) or chatbot apps like ChatGPT (Tunnel 2) can run commands on the phone through it — with named tokens, a full activity record, and an app that diagnoses its own setup. Start with the [overview](/bunnybridge/index).
+
+</Accordion> <Accordion title="Do I need Termux?">
+
+No. BunnyBridge is the productised successor to a hand-run Termux bridge: the service, the diagnosis, and the token store are all in the app. If Termux happens to be on your phone, the app reports it as information only — never a requirement, never a blocker.
+
+</Accordion> <Accordion title="Do I need a Tailscale account?">
+
+For Tunnel 1 today, yes — a free Tailscale account is fine, and the phone and the calling machine must be on the same tailnet. A WireGuard transport that needs no account with anyone is on the roadmap. Tunnel 2's relay mode needs no Tailscale at all.
+
+</Accordion> <Accordion title="Which Android versions are supported?">
+
+Android 8.0 (API 26) and newer. The app adapts its permission handling to your version — each permission check applies only on the versions where that permission exists, and the app detects the real state rather than assuming. For example, on Android 12 and below the notifications item is informational only, because that Android has no notification pop-up to grant.
+
+</Accordion> <Accordion title="Is there an iPhone version?">
+
+No. BunnyBridge is Android-only; the bridge model depends on Android's foreground-service and permission behaviour.
+
+</Accordion> <Accordion title="Why does the tab bar show icons with no words?">
+
+Since 0.4.7 the tab bar is icon-only: seven screens don't leave room for text labels without wrapping them into mush, and the icons were designed — and checked at their real size — to be recognised on their own. Each icon still carries its plain-language name as a screen-reader description, so accessibility tools announce "Status", "Tokens", and so on exactly as before.
+
+</Accordion>
+
+## Chatbots and tunnels
+
+<Accordion title="Can a free chatbot in a browser use my phone?">
+
+Yes — through [Mode 1 relay](/bunnybridge/tunnel-2#mode-1-the-manual-relay-available-today): the chatbot writes a command block, you paste it into the Agent Inbox, approve it with a tap, and paste the result back. No tool support, account tier, or setup is required on the chatbot side. Direct connections (GPT Actions, MCP connectors) need a chatbot plan that supports them, plus Tunnel 2 switched on.
+
+</Accordion> <Accordion title="Why can't I just turn on Tailscale Funnel on the phone?">
+
+Because Android's Tailscale app has no Funnel — Funnel is a feature of the Tailscale command-line program, which doesn't exist on Android. Tunnel 2's public reach comes from the relay modes, or from a Funnel running on an always-on *computer* on your tailnet. The [Tunnel 2 guide](/bunnybridge/tunnel-2) explains the pattern; [Troubleshooting](/bunnybridge/troubleshooting) covers the misconception in full.
+
+</Accordion> <Accordion title="Does BunnyBridge work over my home Wi-Fi without Tailscale?">
+
+No — deliberately. The listener binds only the phone's Tailscale address. There is no LAN mode, because a bridge that answers on the local network would answer to anything on that network. If Tailscale is down, nothing is listening, and that is the safe failure.
+
+</Accordion> <Accordion title="Can two agents use the bridge at the same time?">
+
+Yes. Give each its own token. Tunnel 1 runs up to 4 commands concurrently; Tunnel 2 runs 2, with a 30-call-per-minute limit per token. Activity keeps their work separate by token name.
+
+</Accordion> <Accordion title="Can the phone reach my other computers?">
+
+Not yet — that's the SSH jump-host phase on the roadmap. The API's `host` field already exists, and `/health` reports "no hosts configured" honestly until the Hosts screen behind it ships. Nothing in these docs describes jump hosts as available today.
+
+</Accordion>
+
+## Money and accounts
+
+<Accordion title="What does it cost?">
+
+The app is free with the whole bridge working. A **CAD \$6.99 one-time purchase** unlocks the on-phone conveniences for the lifetime of the product: persistent saved tokens, the easy Share button, and the self-hosted Tunnel 2 conveniences. The exact lifetime terms — including the 12-month discontinuation notice and the fact that on-phone features never check in with a server to stay unlocked — are stated in full in the [pricing section](/bunnybridge/index#price-in-one-paragraph). The hosted Mode 2 relay, when it ships, will be a **subscription** — **CAD \$2.99 a month, or CAD \$29.99 a year**: it costs money to run every month, so it is not part of any lifetime unlock. Your price holds for as long as your subscription stays active; a future rise would apply to new subscribers only. There is also a **Founder licence at CAD \$24.99 one-time**: the same lifetime unlock, with a founder marker on the licence and first access to new transports as they ship — for people who want to support the work beyond the asking price. Hosted services stay subscription-priced even for founders.
+
+</Accordion> <Accordion title="Are there accounts? Analytics?">
+
+Neither. No BunnyBridge account exists, and the app collects no analytics or telemetry. The only outbound call the app makes on its own is its update check to Leverine's update channel.
+
+</Accordion>
+
+## Tokens and updates
+
+<Accordion title="I lost a token's value. Can I see it again?">
+
+No — values are shown once, at creation, by design. Create a new token (or rotate the token to a new value), share its connect block, and revoke the lost one. Nothing about the old value can be recovered from the app, the logs, or the API.
+
+</Accordion> <Accordion title="What happens when the phone reboots?">
+
+With "Start automatically on boot" on (Settings) and the battery exemption granted, the bridge starts itself after a reboot and your tokens — on a purchased copy — are still there. The diagnosis also detects a bridge that was killed by the manufacturer's battery manager and tells you the fix.
+
+</Accordion> <Accordion title="Where do updates come from?">
+
+From Leverine's update channel, checked in the app (manually on Status, and automatically at launch, throttled). Every download's size and SHA-256 fingerprint are verified against the manifest before install, and the Android installer still asks you to confirm. Store builds, when they exist, will be updated by their store instead.
+
+</Accordion> <Accordion title="What if an update download is interrupted?">
+
+Nothing bad, since 0.4.8. The updater remembers its state on disk: a partial download is spotted by its size and fingerprint, thrown away, and downloaded cleanly next time; a download that had already finished and verified is offered for install directly. No state can loop you back to the same prompt forever. [Troubleshooting has the details.](/bunnybridge/troubleshooting#an-update-download-was-interrupted)
+
+</Accordion> <Accordion title="Where can I get the app?">
+
+BunnyBridge is in active development (this documentation covers 0.4.10) and is currently distributed directly by Leverine. F-Droid and Google Play listings are on the roadmap and will be announced on [leverine.com](https://leverine.com) when they open.
+
+</Accordion>
+
+---
+
+*Source: Leverine/Leverine-BunnyBridge@902c77c — `docs/site/BunnyBridge/faq.html`.*
