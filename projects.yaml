@@ -79,11 +79,14 @@ projects:
   # list until the sources are scrubbed or Kev amends the gate. Hit
   # detail lives in the run report (goal workspace,
   # files/ingestion-report-slate-run-2026-12-06.md).
-  # MANUAL PAGE (Kev's direction, 2026-12-06): file-handler/index.mdx
-  # is a manually placed, name-scrubbed copy of the source README,
-  # NOT pipeline-emitted. ingest.py does not know about it: a future
-  # pipeline re-run will not regenerate it and may drop it (and its
-  # docs.json entry). Do not rely on the pipeline to preserve it.
+  # MANUAL PAGES (Kev's direction, 2026-12-06): file-handler/index.mdx
+  # (name-scrubbed copy of the source README) and
+  # file-handler/changelog.mdx (redacted copy of the source CHANGELOG:
+  # workstation hostnames and one unlisted @leverine.com address
+  # removed) are manually placed, NOT pipeline-emitted. ingest.py does
+  # not know about them: a future pipeline re-run will not regenerate
+  # them and may drop them (and their docs.json entries). Do not rely
+  # on the pipeline to preserve them.
   - slug: file-handler
     name: File Handler
     category: software
@@ -100,11 +103,14 @@ projects:
         - docs/user-guide/USER_GUIDE.md
         - docs/core.md
         - docs/module-contract.md
-      # Gate-excluded (verified against the amended gate, 2026-12-06):
-      # README.md (personal-data: the full legal name in the copyright
-      # line) and CHANGELOG.md (machine-hostname x2, plus an unlisted
-      # leverine.com address). The rest of the repo is build-internal
-      # (chunk briefs, journals) and stays out by allowlist.
+      # Gate-excluded at the source (verified against the amended
+      # gate, 2026-12-06): README.md (personal-data: the full legal
+      # name in the copyright line) and CHANGELOG.md (machine-hostname
+      # x2, plus an unlisted leverine.com address). Both are published
+      # instead as manually placed scrubbed/redacted copies (see the
+      # MANUAL PAGES note above); the originals stay out of the
+      # include list. The rest of the repo is build-internal (chunk
+      # briefs, journals) and stays out by allowlist.
       exclude: []
       page_map:
         docs/user-guide/USER_GUIDE.md: user-guide
@@ -246,16 +252,20 @@ projects:
         group: Leverine Launcher
         order:
           - index
+  # MANUAL PAGE (Kev's direction, 2026-12-06): threshold/index.mdx
+  # is a manually placed, redacted copy of the source README
+  # (workstation hostnames replaced with neutral wording), NOT
+  # pipeline-emitted. ingest.py does not know about it: a future
+  # pipeline re-run will not regenerate it and may drop it (and its
+  # docs.json entry and projects.json listing). Do not rely on the
+  # pipeline to preserve it. publish: true below is restored on the
+  # strength of this manual page; the source README itself is still
+  # gate-blocked (machine-hostname x2, README lines 29 and 36).
   - slug: threshold
     name: Threshold
     category: game
-    # publish: false (2026-12-06): the project's only page (README)
-    # is still gate-blocked under the amended gate by machine-hostname
-    # hits (the imac names in its toolchain notes, README lines 29 and
-    # 36), so it has zero emitted pages and must not appear in the
-    # public index. Flip back to true once the source is scrubbed.
-    status: planned
-    publish: false
+    status: published
+    publish: true
     repository: Leverine/Leverine-Threshold
     defaultVersion: "0.1.0"
     path: threshold

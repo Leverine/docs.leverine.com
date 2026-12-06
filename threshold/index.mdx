@@ -1,0 +1,65 @@
+---
+title: Leverine-Threshold
+description: 'Threshold — the native Quest port of Threshold XR, the passthrough horror
+  game where anything you look away from walks toward you.'
+source_repo: Leverine/Leverine-Threshold
+source_path: README.md
+source_commit: 47851a5303e80dacec7646c373062edc65993d6c
+synced_at: '2026-12-06'
+placement: manual
+manual_note: "Manually placed, redacted copy of the source README (workstation hostnames replaced with neutral wording), per Kev's direction 2026-12-06. Not emitted by the ingestion pipeline; a pipeline re-run may overwrite or drop this page."
+---
+
+# Leverine-Threshold
+
+Native Quest port of **Threshold-XR** — the passthrough horror game where
+anything you look away from walks toward you. Built with Unity 6000.3 LTS
+(6.3) and the Meta XR SDK for Quest 2 / Quest 3 family.
+
+The full port plan — system-by-system mapping, phases, evidence gates, kill
+criteria, and the tuning table whose numbers carry over verbatim — lives in
+the project records as `threshold-native-port-plan-2026-12-04.md`. Phase
+journals live in `docs/` in this repo.
+
+## The WebXR version is still the game
+
+The original WebXR build (`DTRHnet/Threshold-XR`) remains the playable
+version and the design/tuning source of truth while this port is underway.
+Tuning changes land there first, get proven in a run, and are then mirrored
+into this repo's tuning table. This repo does not silently diverge on a
+number.
+
+## Status: P0 (parity) — scaffold only, licence-gated
+
+P0's scope is parity: the same game, native, at 90 Hz. No new scares, no
+LLM advisor, no platform features — those are later phases, each with its
+own approval.
+
+Done so far:
+
+- Toolchain spike: Unity Editor **6000.3.30f1** + Android Build Support
+  installed on the development workstation under `~/nvm3` and verified to run (see
+  `docs/journal-phase-p0.md`).
+- This scaffold: Unity `.gitignore`, `ProjectVersion.txt`, the
+  `Assets/Threshold/` assembly skeleton (`Threshold.Logic`,
+  `Threshold.Tests`), and `Packages/manifest.json` with pinned versions.
+
+**Blocker:** Unity Personal licence activation requires Kev's own Unity
+account sign-in (`unity auth login` on the development workstation). Nothing that opens the
+project — first import, Meta Project Setup Tool, builds, tests — can run
+until that step is done. It is deliberately not automated: BBv2 does not
+create or hold Kev's Unity credentials.
+
+## Layout
+
+- `Assets/Threshold/Logic/` — pure C# ports (director, spatial, acoustics).
+  The parity contract: the 16 WebXR tests re-expressed as NUnit EditMode
+  tests in `Assets/Threshold/Tests/` with the same inputs and expectations.
+- `Assets/Threshold/Rooms/`, `Rigs/`, `Audio/`, `Spatial/`, `Shell/` —
+  data ports and re-implementations per the plan's mapping.
+- `docs/journal-phase-p0.md` — the P0 journal, including the first-open
+  checklist to work through once the licence is active.
+
+---
+
+*Source: Leverine/Leverine-Threshold@47851a5 — `README.md`.*

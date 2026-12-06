@@ -1,0 +1,759 @@
+---
+title: Changelog
+description: 'Leverine File Handler — the mobile file manager: an encrypted vault,
+  browsing, and real background transfers between your devices.'
+source_repo: Leverine/Leverine-File-Handler
+source_path: CHANGELOG.md
+source_commit: 3c51ed8a4ac01f5821d53fadbb367a28448ec43b
+synced_at: '2026-12-06'
+placement: manual
+manual_note: "Manually placed, redacted copy of the source CHANGELOG (workstation hostnames replaced with neutral wording; one unlisted @leverine.com address removed), per Kev's direction 2026-12-06. Not emitted by the ingestion pipeline; a pipeline re-run may overwrite or drop this page."
+---
+
+# Changelog
+
+All notable changes to Leverine (File Handler). Versions follow
+the pubspec `versionName+versionCode`; chunk references point at
+docs/chunks/.
+
+## 0.4.0+25 — 2026-12-03 (Permission Truth)
+
+The app now tells the truth about storage permissions.
+The copy that failed in the field on 2026-12-03 died on a
+destination the app could not write to — and the app either
+said nothing at all or showed a raw system error. Now a
+refused folder says so, in plain language, with the fix
+attached.
+536 tests passing.
+
+- **The red permission banner.** Open a local folder the
+  app cannot read and a banner in the theme's error colour
+  names the cause and the fix, pinned over the listing
+  until it is resolved: **Grant access** when all-files
+  access is off, **Grant this folder** (or pick another
+  folder) for another app's protected folder. No more
+  silently empty folders.
+- **Transfers fail honestly.** A copy refused at its
+  destination now fails with the destination folder and
+  the missing permission in plain words, and the fix sits
+  right in the Transfers list. Batches surface the
+  permission failure itself instead of a bare failure
+  count.
+- **No more quiet re-rooting.** Asking the app to create
+  or copy somewhere it has no access to used to land the
+  files in the app's own folder instead. It now refuses,
+  plainly.
+- **Backups are off, on purpose (D10).** The storage
+  audit (docs/storage-audit-d10.md) confirmed everything
+  lives on the device — and the app now explicitly
+  excludes all of it from Android cloud backup and
+  device-to-device transfer. Your server list and keys
+  never ride a backup off your phone.
+- **Pipeline.** CI is green again end to end — a stray
+  import had been failing analysis since the Quest Tweaks
+  build, which also meant tests and APK builds were not
+  running.
+
+## 0.3.3+24 — 2026-12-01 (the 0.3.3 patch)
+
+Field fixes from Kev's first days on 0.3.2: rotation no
+longer loses the terminal, `clear` really clears, update
+checks stop hiding new releases for a day, and interrupted
+update downloads resume instead of restarting.
+466 tests passing, including the F1 transfer-integrity
+cases.
+
+- **Rotation keeps your place.** Flipping to the terminal
+  (or back to the file manager) with the header toggle and
+  then rotating away and back restores the surface you
+  chose for that orientation. Before, the first rotation
+  discarded the choice, so a portrait → landscape →
+  portrait round trip while in the terminal landed on
+  Files — the session was alive, only the view was lost.
+- **`clear` clears the scrollback too.** The terminal now
+  honours the scrollback-purge sequence `clear` sends, so
+  the whole transcript goes, not just the visible screen.
+  An `ls` listing no longer survives a `clear`.
+- **Update checks no longer hide releases for a day.** The
+  automatic check's gate after a completed check was 24
+  hours, anchored to the last check — a release published
+  just after a check stayed invisible for up to a day, and
+  both the 0.3.1 and 0.3.2 updates ended up fetched by
+  hand. The gate is now 15 minutes (it only ever needed to
+  coalesce startup churn); the update prompt still shows
+  at most once per version.
+- **Interrupted update downloads resume.** A network drop,
+  closing the update sheet, or the app being killed no
+  longer throws away a partially downloaded update: the
+  partial file is kept and the next attempt continues from
+  those bytes (the update server honours range requests).
+  A download that fetched every byte but died before
+  verifying skips the network entirely and goes straight
+  to its checksum.
+
+## 0.3.2+23 — 2026-11-30 (the 0.3.2 patch)
+
+One fix, for a defect carried since 0.3.0: copying a folder
+to the other pane works now. The batch transfer engine only
+knew files, so any selection containing a folder failed the
+whole job; folders now cross panes with their structure
+intact, byte-exact like files. 457 tests passing, including
+the F1 transfer-integrity cases.
+
+- **Folder copy across panes.** A folder copied from one
+  pane to a host in the other now recurses in the batch
+  transfer engine — nested subfolders and their files cross
+  in all three directions (download, upload, host-to-host),
+  each file moving through the same primitives single files
+  already used. Copies merge into an existing destination
+  folder, as same-pane copy does.
+- **Empty subfolders preserved.** The destination directory
+  is created before its children are listed, so empty
+  folders survive the copy — the same semantics as
+  same-pane (BrowseService) folder copy. Symlinks inside a
+  copied folder are skipped, never followed.
+- **Self-copy refused before anything starts.** Copying a
+  folder into its own subtree is refused pre-flight, with
+  the reason as the job's error — the same descendant guard
+  the pane flows already applied, now in the engine too.
+
+## 0.3.1+22 — 2026-11-29 (the 0.3.1 patch)
+
+Field fixes from the first morning on 0.3.0: the terminal no
+longer fails against this device, file details are back on
+every preview surface, portrait taps do the useful thing, and
+the app offers to reopen itself after an update.
+
+- **Terminal on "This device".** Opening the terminal with
+  this device selected tried to look up a host named "device"
+  and failed. The terminal needs an SSH host; it now says so
+  plainly ("This device is this phone's own storage — it has
+  no SSH server, so the terminal cannot connect to it") and
+  never attempts the connection.
+- **File details restored everywhere.** The round "i" button
+  that expands a file's details (path, size, modified,
+  permissions) was missing from the full-screen preview — it
+  is there now, and the toggle was verified on every surface:
+  side-by-side and stacked previews, portrait and landscape,
+  both panes, and the operations sheet.
+- **Portrait taps.** In portrait with no preview showing,
+  tapping a file now opens its operations (before, a tap only
+  highlighted and went nowhere). With the preview showing,
+  taps and long-presses go to the preview instead. Landscape
+  is unchanged: tap highlights, long-press opens operations.
+- **After an update installs.** The app now posts a "File
+  Handler updated — tap to open the new version" notification
+  when an update finishes installing, and tries to reopen
+  itself directly where Android allows it (modern Android
+  blocks apps from reopening themselves in the background, so
+  the notification is the reliable path — one tap reopens the
+  new version).
+
+## 0.3.0+21 — 2026-11-29 (the 0.3.0 pass)
+
+Archives arrive, selecting files works the way you would
+expect, previews get a stacked split view, and the update
+popup is fixed.
+
+- **Archives.** Extract and create zip, tar, tar.gz and 7z
+  archives, on this device and on remote hosts (remote work
+  routes through this device, in the open: downloading,
+  archiving, uploading). Extraction is defensive: entries
+  that try to escape the destination, links that point
+  outside the archive, and archive bombs are refused, and
+  links are never recreated. Password-protected archives
+  are not supported yet and say so clearly.
+- **Selecting files works differently:** tap Select to
+  choose files, then Done to act on them (Copy, Move,
+  Delete, Compress). Tapping a file now just selects it
+  for preview — press and hold a file for its operations.
+  Copying or moving now asks before overwriting, and a
+  folder can no longer be copied into itself.
+- **Previews.** Tapping a file no longer pops its details
+  up — the preview simply follows your selection, and the
+  details live behind the round "i" button when you want
+  them. In landscape, a new stacked split shows the file
+  list and the preview together; drag the handle to size
+  them. Dialogs in landscape now open over the pane you
+  invoked them from, so the other pane stays in view.
+- **Updates.** The automatic update check had three ways
+  to silently never show its popup — a check stamped
+  before it ran, a failure eating a whole day, and a
+  "notified" marker written before the popup was shown.
+  All three are fixed, checks also run when you return to
+  the app, and the App updates screen shows the last
+  check's time and outcome so a silent check is visible.
+
+## 0.2.1+20 — 2026-11-28 (the 0.2.1 pass)
+
+Two small refinements from the 0.2.0 feedback.
+
+- The browse footer is tighter: the count and size now
+  read "4 items • 1.4M" — the word "total" is gone. The
+  selection summary in select mode drops it too.
+- In landscape, the divider between the two panes has a
+  preview button: tap it and the right pane shows the
+  selected file's preview and details instead of its file
+  list. Tap it again to get the list back — or use the
+  right pane's own preview toggle; the two always agree.
+
+## 0.2.0+19 — 2026-11-28 (the 0.2.0 pass)
+
+The app takes its product name, browsing gains previews
+and Copy, and updates ask before they download.
+
+- The app is now called File Handler wherever it names
+  itself — the home-screen label, the welcome screen,
+  and Settings' About line. Leverine remains the company
+  behind it, and the support addresses are unchanged.
+- The header is simpler: the Leverine logo and the current
+  mode (NORMAL / TERMINAL). The version moved to the
+  welcome heading and Settings → About.
+- Updates ask first. When a newer version is available, a
+  popup names it and offers the download; the download and
+  the install prompt now happen in one pass — no more
+  reopening the Updates screen to finish. Downloads are
+  verified as they stream, and an interrupted download no
+  longer leaves a corrupt file behind.
+- Free tier change: the free tier now includes this device
+  plus one remote server (was three remote servers). This
+  device never counted against the limit and still doesn't.
+- File browsing: a Copy action joins Rename / Move /
+  Ownership / Permissions / Custom (a same-folder copy is
+  named "… copy"); built-in text and image previews,
+  with thumbnails in the file list; in landscape, a pane
+  can switch to preview mode showing the selected file and
+  its details; sorting by size, date modified, or type
+  joins sorting by name, ascending or descending; a name
+  filter and a recursive search round out the list tools.
+- Fixes: the current path at the top of Files no longer
+  shows a doubled slash at the root; "This device" no
+  longer offers Edit host; Files mode gained the divider
+  under the hosts row that Terminal mode already had.
+
+## 0.1.17+18 — 2026-11-28 (branding pass)
+
+Header and welcome branding.
+
+- The header now shows the product and its version —
+  "File Handler v0.1.17" — at the top left of both
+  surfaces, beside the NORMAL / TERMINAL mode word,
+  replacing the company name that stood there before.
+- The welcome screen's banner is now the Leverine
+  splash lockup — the app icon beside the Leverine
+  wordmark, the same art the startup splash shows —
+  replacing the folded-ribbon block-art 'L'.
+
+## 0.1.16+17 — 2026-11-28 (Chunk 38 + overnight queue)
+
+Transfer integrity, a queue that survives restarts, and
+welcome polish.
+
+- Downloads now write through to disk as the bytes
+  arrive instead of buffering the whole file in memory
+  first. A large download no longer grows the app's
+  memory without bound while it runs — the failure
+  behind downloads dying midway. Verified byte-exact
+  at 300 MiB and 1 GiB in the integration suite.
+- The transfer queue survives an app restart: a job
+  that was mid-flight comes back paused, marked
+  "Interrupted by app restart", ready to resume. No
+  credentials are stored in the saved queue.
+- Welcome polish: the folded-ribbon 'L' banner stays,
+  recent-changes text now wraps to the full width of
+  the screen instead of breaking mid-sentence, and a
+  Contact section lists support@leverine.com.
+- The free tier now includes 3 servers.
+- WebDAV is shown in place, greyed out, as coming in
+  a later update.
+- Keys held in the hardware keystore are labelled
+  "not yet usable for SSH connections"; this release
+  uses software keys.
+- Importing a passphrase-protected key now stops with
+  a clear message that key passphrases are not
+  supported yet, instead of failing quietly.
+
+## 0.1.15+16 — 2026-11-27 (Chunk 36)
+
+Welcome-screen polish.
+
+- The welcome banner is the folded-ribbon 'L' mark,
+  shown above the version line in both start states —
+  Files and Terminal whenever no host is selected.
+- Everything else in the welcome is unchanged: the
+  version line, getting-started tips, the honest Pro
+  section and the recent changes.
+
+## 0.1.14+15 — 2026-11-27 (Chunk 35)
+
+The welcome is where you land now, and the Terminal picks
+its host the same way Files does. See
+docs/chunks/chunk-35-welcome-placement-host-dropdown.md.
+
+- The welcome shows in both start states: open Files with
+  no host picked, or open the Terminal before picking one,
+  and you get the banner, the version, the getting-started
+  tips and the recent changes — on every install, not just
+  a first run. (Before, it was tied to a "never connected"
+  flag, so anyone who had ever connected — including every
+  real install — could never see it.) Pick a host and it is
+  replaced by that host's view; go back to no host picked
+  and it returns.
+- The Terminal's host chips are gone: it now uses the same
+  host dropdown as Files — "This device" plus your servers,
+  unselected until you pick. Picking a server attaches the
+  terminal to it; picking "This device" returns to the
+  local prompt and disconnects, as before.
+- The host menu now drops straight down from the field,
+  aligned to its left edge and exactly its width, and it
+  is styled from the active colour scheme in all five
+  themes, light and dark — no more default-grey menu
+  sliding in from the side.
+
+## 0.1.13+14 — 2026-11-27 (Chunk 34)
+
+Production transfers move real files again. See
+docs/chunks/chunk-34-production-transfers.md.
+
+- What was wrong: every transfer started from the app's
+  screens — Download, Upload, cross-pane Copy — was routed
+  to the Android background-transfer service. That service
+  only simulated transfers: it reported progress and
+  success without moving a single byte. On Android 12+ it
+  could also kill the app shortly after a transfer
+  started, because its foreground service never actually
+  started. The app's real transfer engine existed and was
+  verified, but no screen ever selected it. All builds up
+  to 0.1.12 are affected — if you transferred important
+  files with them and the Transfers list said "completed",
+  check that the files actually arrived.
+- The fix: every transfer now runs on the in-app engine —
+  the one the integration suite verifies byte-for-byte.
+  The background service is no longer reachable from the
+  app's screens; it stays in the build, unused, until it
+  is finished properly. A new integration test enqueues
+  transfers exactly the way the screens do and proves the
+  bytes arrive — it fails against the old routing and
+  passes now.
+
+## 0.1.12+13 — 2026-11-26 (Chunk 33)
+
+Field fixes from a 0.1.11 phone session (orientation
+mode, terminal on the build workstation). See
+docs/chunks/chunk-33-field-fixes.md.
+
+- Per-host directories (BUG 1): the shared session kept ONE
+  current directory, and a terminal attached to a host
+  inherited whatever directory was last touched anywhere —
+  browsing "This device" then flipping to a remote terminal
+  sent the local path to the server as the shell's start cd,
+  which failed there. Directories are recorded per host
+  now; a terminal starts in its own host's last directory
+  or its login home, the Files pane sync and Reconnect use
+  the host's own record, and dropping a host's session
+  drops its directory with it.
+- Live terminal geometry (BUG 2): the emulator's
+  width/height froze at the 80x24 construction size while
+  resize() changed the real rows, so at phone width zsh's
+  redraw sequences (ESC[J / ESC[K) threw inside the parser
+  — chunks aborted mid-sequence, the parser wedged, and
+  the next sequence's tail printed as literal text (the
+  'A?1l' seen in a field screenshot, from ZLE's ESC[?1l), with
+  prompt lines eaten. Geometry is live now, alt-screen
+  rows re-width on exit, and CSI/OSC dispatch can no
+  longer wedge the parser state.
+
+## 0.1.11+12 — 2026-11-26 (Chunk 32)
+
+Terminal Session & Rendering — one persistent shell per
+host, owned by a connection registry, and the terminal
+surface rebuilt around it (BUG 1 from the Chunk 31
+crash hunt, plus the hunt's terminal findings):
+
+- One connection per host (new
+  lib/core/app/connection_session.dart): a
+  ConnectionRegistry owns one SSHClient per host carrying
+  SFTP + the interactive shell together, opened by
+  whichever surface connects first; Files and Terminal
+  both attach to it. Surface switches, orientation flips
+  and pane switches never reconnect (integration-proven:
+  22 switches, one journal connect, zero new sshd
+  authentications). dartssh2's keepAliveInterval (30 s)
+  replaces the NUL-byte keepalive hack — an idle shell
+  receives no input bytes at all.
+- Synthesized history inserts above the prompt (BUG 1
+  fixed): journal-synthesized lines (UI actions rendered
+  as shell history) now insert chronologically ABOVE the
+  live prompt — mid-typing, while scrolled up, or queued
+  until the prompt is quiet — and the prompt is always
+  the last line. The crash hunt's repro (replay bytes
+  mashing into the prompt row) is a regression test.
+- Shell death is a state, not a freeze: exit or
+  transport death lands as a visible '— shell exited —'
+  line and a Reconnect affordance; Reconnect opens a new
+  shell on the same client when it lives (no new
+  authentication) or rebuilds the client when it died.
+  Host edit/delete invalidates the connection (no stale
+  endpoints); an explicit disconnect drops the per-host
+  session state. Editing a host mid-session is safe.
+- Connecting is visible and honest: both surfaces show
+  the themed connecting state with the real phase
+  (Connecting to… → Authenticating as… → Opening file
+  channel… → Opening shell…), a 45 s watchdog, and a
+  failure state in place — scrubbed error, the phase it
+  died on, Retry + Choose another host; a spinner never
+  survives a failure. The Files panel replaces the
+  first-connect skeleton only, and clears the moment the
+  first listing lands. The terminal's connecting state
+  is a non-blocking strip, never a modal.
+- Input belongs to the shell: the visible input field
+  is gone — a hidden IME bridge plus hardware-key
+  handling forward bytes, and the remote shell owns
+  line discipline (Up/Down are the shell's own history;
+  Ctrl+C/U/L/Z/D forward). A passive line mirror
+  remains only for lfh-settings interception and the
+  journal; the crash hunt's submit-clears invariant
+  holds in the new model. The prompt strip pinned under
+  the scroll area renders the live prompt line.
+- Scrollback behaves: tail-follow only within one line
+  height of the bottom; a scrolled-up view keeps its
+  exact offset while output streams (Latest chip to
+  re-follow); synthesized inserts never yank the view;
+  per-host scroll state survives surface switches;
+  minimal alternate-screen tracking for full-screen
+  programs.
+- Found on the way: browse error eviction no longer
+  erases a failed connect's state (it evicts only a
+  live connection); a failed Reconnect lands in the
+  connection state instead of throwing into the button;
+  the Files host card's second line could overflow its
+  dropdown slot (now scale-fitted); the connect-failure
+  buttons wrap at narrow widths.
+
+## 0.1.10+11 — 2026-11-26 (Chunk 31)
+
+Top-Bar Parity, Files-First Start & First-Run Welcome —
+both surfaces carry the same top bar; the app starts on
+Files; a blank install greets instead of dropping into an
+empty browser:
+
+- Top-bar parity: the Terminal surface's AppBar now exposes
+  the same three actions as the Files surface — surface
+  switch (folder icon, tooltip + semantics label 'Show
+  files'), Add Host, Settings — through ONE shared
+  implementation of the add-host and settings flows, so the
+  two bars can never drift apart. After an add/edit on the
+  Terminal surface its host list reloads, and its no-servers
+  prompt points at its own + button.
+- Files-first start: the DEFAULT of ui.portrait_mode changes
+  from terminal to ui (landscape was already ui;
+  ui.orientation_mode still defaults off). Saved settings
+  always win — an explicitly saved terminal portrait still
+  starts on the terminal; nothing is migrated. The terminal
+  still never auto-connects and still builds lazily.
+- First-run welcome: while the new persisted flag
+  app.has_ever_connected is false AND the vault holds zero
+  remote hosts, the Files surface's body is the welcome —
+  the ASCII 'L' banner in theme colour, 'File Handler
+  v0.1.10' from the real app version, 'Welcome to Leverine
+  File Handler.', getting-started tips, an honest Pro
+  section (free core + 2 servers + Journal teaser; paid
+  one-time modules Terminal / Discover / Sync & Automate /
+  Media at the $9.99–$14.99 direction, greyed never hidden,
+  no buy button, no bundle price), and the recent changelog
+  from the new bundled asset assets/changelog_latest.md
+  (latest 3 sections, drift-guarded by a test against this
+  file). The flag is set at the first successful remote
+  connect — browse SFTP connect, terminal session connect,
+  or a successful connection test, at the same points the
+  connect is journaled; 'This device' never counts. Once
+  set, the welcome NEVER returns, even if every server is
+  later deleted — a blank vault then shows the normal empty
+  state.
+
+## 0.1.9+10 — 2026-11-26 (Chunk 30)
+
+Local Access & Updater Hygiene — the fix round for the
+field reports (local browse empty outside Downloads; the
+phone lagging, possibly low on storage):
+
+- Storage permission flow for local browse: entering "This
+  device" checks Android storage access first. Without it
+  the pane shows an honest permission-needed state
+  ("Storage permission needed to browse this device", the
+  reason, a Grant / Try again button) — never a silently
+  empty folder; a local folder that lists empty for
+  permission reasons re-checks and lands on the same state.
+  Android 11+ grants all-files access on the app's system
+  Settings page; older Android gets the runtime
+  READ_EXTERNAL_STORAGE dialog. The grant is re-checked
+  when the app resumes, and grant/deny are journaled
+  (origin local). With the grant, "This device" roots at
+  the shared storage — the whole filesystem; without it,
+  browsing stays in the app folder, where Downloads keeps
+  working (with an in-pane "browse the app folder instead"
+  escape hatch). iOS: no-op — the flow never appears.
+- Updater download cleanup: every update check and every
+  app start now sweep the updater's download directory —
+  APKs older than (or equal to) the running version are
+  deleted, including the APK whose install just completed,
+  and at most the newest ready-to-install APK is kept.
+  Files that are not the updater's own are never touched.
+- Updater install failure fixed (§4, folded in on
+  2026-11-26 16:15): the 0.1.6 update downloaded but never
+  installed because published builds were debug-signed
+  per build machine — the signer changed when production
+  moved to the build workstation (0.1.5/0.1.6 signer 5bad90c7…, 0.1.7+
+  signer 5bc0623a…), and Android refuses cross-signer
+  updates. The current key is now preserved outside the
+  repo (~/leverine-signing/) and wired as the release
+  signing config (debug fallback kept); installs run
+  through a PackageInstaller session that reports the
+  installer's REAL outcome — success, insufficient
+  storage, signature conflict — into the sheet and the
+  journal, never a generic "did not update". Note: the
+  already-installed old-signer build cannot be updated in
+  place by any new-signer build; it needs one uninstall +
+  fresh install of 0.1.9 (see the chunk doc).
+- Jank look (bounded): the terminal transcript replay is
+  capped to the journal's last 100 entries (the full tape
+  still lives in the Activity sheet), and the landscape
+  divider drag now rides local state and commits the split
+  ratio to the session once, on release, instead of
+  notifying both panes per drag pixel. Theme changes
+  needed no fix (ThemeData is registry-cached). Findings
+  in the chunk doc.
+
+## 0.1.8+9 — 2026-11-26 (Chunk 29)
+
+Surface Continuity — the terminal and the file manager
+become one session — plus the Leverine branding:
+
+- One shared session (new provider-held
+  `SharedSessionState`, no widget state): the terminal
+  starts on the host and in the directory the file
+  manager is showing; a plain `cd` typed in the terminal
+  moves the directory the file manager opens on that
+  host; typed history and directory survive surface
+  round-trips and terminal rebuilds.
+- Landscape is a true dual-pane: two panes, each on its
+  own host, a draggable divider (split ratio kept for
+  the session, clamped so neither pane can close), and
+  cross-pane copy buttons that copy the selection into
+  the other pane's directory as a normal transfer job,
+  streamed through this device; the job's journal entry
+  names the route that ran.
+- UI actions are synthesised into the terminal history
+  from the Operation Journal (`ls` becomes `cd`; `mv` /
+  `mkdir` / `rm` / `chmod` / `chown` pass through with
+  host prefixes stripped; `get` / `put` become `scp`
+  lines and `copy` a `cp` line, `host:` forms kept) —
+  rendered into the transcript
+  only, never re-executed; actions with no honest shell
+  analogue are not faked, and each is injected once.
+- Small fixes: the terminal surface's bare folder button
+  (a surface-swap escape hatch that read as a folder /
+  settings button) is now a labelled Files button; and
+  "This device" is listed from the start — first chip on
+  the terminal surface, first entry in the browse host
+  selector.
+- Branding: the splash shows the Leverine lockup above
+  "File Handler" + version + "by Leverine"; the launcher
+  icon is the Leverine "L" mark — Android adaptive icon
+  on the Frostline dark surface (#0E2436, the app's real
+  theme colour, not the asset-prep placeholder), iOS
+  icon on the brand near-white.
+
+## 0.1.7+8 — 2026-11-26 (Chunk 26)
+
+The Operation Journal, and the splash learns the
+product's name:
+
+- Everything the file manager does is now recorded as
+  the shell command it amounts to — `ls pi:~/backups`,
+  `mkdir`, `mv`, `rm`, `chmod`, `chown`, `connect`,
+  `get` / `put` for transfers, host and key management —
+  logged at the service layer so no screen can bypass
+  it, failures included. Renderings quote paths with
+  spaces, fold the account home to `~`, name the key on
+  key auth (`key 'kev'`), and never contain a password:
+  services hand the journal their secrets as scrub
+  strings, so an error can never smuggle one onto the
+  tape.
+- The journal is session-only, capped at 2,000 entries.
+  Watch it read-only in Settings → Activity (the free
+  teaser), on the Orientation Mode terminal surface at
+  the local prompt, and at the head of a live terminal
+  session, which now opens on the tail of the tape.
+  Typed commands journal themselves; `lfh-settings`
+  journals as a local entry with its outcome.
+- Splash: "File Handler", the version, and "by
+  Leverine" (company Leverine, product File Handler).
+  A drift-guard test keeps the splash's version honest
+  against the pubspec.
+
+
+## 0.1.6+7 — 2026-11-26 (Chunk 25)
+
+Appearance becomes a system, and the browse surface gets a
+polish pass:
+
+- Five colour schemes, each in light and dark: Frostline
+  (the default — its light side is the existing theme
+  unchanged, the dark side is new), Slate, Gruvbox, Tokyo
+  Night (its dark variant is the old "Neovim Dark") and
+  Nord. Pick one in Settings → Appearance, with brightness
+  System / Light / Dark; the Chunk 08 theme choice
+  migrates across automatically.
+- `lfh-settings` learns the theme too:
+  `lfh-settings set ui.theme=nord` re-dresses the app
+  from inside the terminal.
+- Tightening — colours and polish only, nothing moved:
+  host cards show `SFTP • user@address` under the name
+  with an accent dot when connected; file rows lead their
+  metadata with permissions (`drwxr-xr-x (755) • …`) and
+  file names sit a touch heavier; the current row wears a
+  left accent bar (plus a subtle outline on dark
+  schemes); the details sheet becomes a label/value table
+  with filled Open/Download, outlined uploads, icon tiles
+  for the remaining actions and Delete still isolated at
+  the bottom; the footer's quiet right side now reads out
+  the sort state (`Sorted by name ↑`); the NORMAL /
+  TERMINAL mode word renders in the accent colour.
+
+
+## 0.1.5+6 — 2026-11-26 (Chunk 24)
+
+Swipe navigation grows a sense of touch. Chunk 21 made
+horizontal flicks walk the folder history; now the drag
+itself talks back:
+
+- Dragging sideways pulls the file list with your finger
+  (eased, capped — a hint, not a page drag) while a chevron
+  and a small-print Back or Forward caption fade in on the
+  edge you're heading toward. Past the commit distance the
+  caption lights up in the accent colour: release and the
+  navigation fires. Release early and everything springs
+  home — nothing navigates by accident.
+- Toward an empty history end the drag rubber-bands and the
+  arrow stays dimmed: "nothing there", not a broken swipe.
+- Quick flicks navigate exactly as they did in 0.1.4, and
+  vertical scrolling never triggers the effect — the drag
+  has to be clearly horizontal before any of it engages.
+
+
+## 0.1.4+5 — 2026-11-26 (Chunk 23 hotfix)
+
+Orientation Mode could never actually rotate: the app still
+carried its MVP portrait lock, so the surface never swapped
+— and the terminal could pin you in portrait with no way
+back. Fixed, plus a way out that always works:
+
+- While Orientation Mode is on, the portrait lock is lifted
+  (sensor rotation, all four orientations) and the surfaces
+  swap as you turn the phone; turning the mode off restores
+  the lock. Works with the phone's auto-rotate on or off.
+- Escape hatch: with the mode on, both headers gain a
+  surface button — a terminal icon in the file manager, a
+  folder icon in the terminal — that flips to the other
+  surface immediately. The flip holds until the next
+  rotation, when the automatic mapping resumes.
+
+- No more auto-connect ambush: the terminal surface opens
+  unconnected — tap a host chip to connect, tap it again
+  to disconnect.
+- New in-terminal command (pulled forward from Chunk 27):
+  `lfh-settings get` lists the Orientation Mode settings;
+  `lfh-settings set ui.portrait_mode=ui` changes them from
+  inside the terminal. Handled on this device, never sent
+  to the host.
+
+## 0.1.3+4 — 2026-11-26 (Chunk 23)
+
+Orientation Mode (experimental):
+
+- Settings → Experimental gains Orientation Mode. Turn it
+  on and rotating the phone swaps the surface: portrait
+  shows the terminal, landscape shows the file manager —
+  and which shows where is yours to pick, with a lock for
+  desks and car mounts.
+- Flips keep your place: the folder you're in, your scroll
+  position, transfers and the terminal session all survive
+  the rotate. Nothing reloads.
+- The header's mode word is real now — NORMAL in the file
+  manager, TERMINAL in the terminal.
+- Off by default; nothing changes until you enable it.
+
+## 0.1.2+3 — 2026-11-26 (Chunk 22)
+
+File action sheet, device-storage fixes, and a hands-off
+updater:
+
+- File details sheet restyled: a divider under the header and
+  the actions on a lighter panel — Download with a "…" button
+  that picks the destination folder, Rename | Move (Move now
+  picks a folder instead of asking for a typed path),
+  Permissions | Ownership, Custom…, and Delete full-width,
+  always asking first.
+- Device storage actions are real now: creating, renaming and
+  deleting files on This device actually change what's on
+  disk (before, they reported success but nothing happened),
+  and a folder that can't be read shows an error instead of a
+  fake "Empty directory".
+- Updates are checked and downloaded automatically — at
+  launch (at most once a day) and from Settings → App
+  updates. The downloaded APK is verified and waits until you
+  press Install now; nothing installs on its own, and missing
+  the old one-shot install prompt no longer loses the update.
+- The browse footer's left side doubles as a status line:
+  "> Downloading v0.1.2…", "> v0.1.2 update is ready" (tap it
+  to open App updates), "> No network" — and it returns to the
+  item counts when there is nothing to report. Select mode's
+  selection summary keeps the line while selecting.
+
+## 0.1.1+2 — 2026-11-26 (Chunk 21)
+
+Browse navigation & footer, from on-device field notes:
+
+- Immersive sticky system bars: the Android navigation dock
+  stays hidden while browsing; swipe up from the bottom edge
+  reveals it temporarily.
+- Android Back now exits select mode first, then walks back
+  through the folder history, and only leaves the app at the
+  start of history.
+- Swipe navigation in the browse pane: flick left→right for
+  Back, right→left for Forward, backed by per-pane history
+  stacks that breadcrumb and home navigation share.
+- Long-press (600 ms) any file or folder to enter select mode:
+  taps toggle selection, the footer shows "N selected • size",
+  and Done in the footer exits and clears.
+- Transfers moved from the home screen's floating button into
+  the browse footer's right slot (Done takes the same slot in
+  select mode), rendered as a lighter chip whose background
+  shifts while pressed.
+- Removed the "Press ? for help" bottom line.
+
+## 0.1.0+1 — 2026-11-26 (Chunks 17–20 and earlier)
+
+- Chunk 20 — In-app updates: Settings → App updates checks a
+  JSON manifest at a homelab address, downloads a newer APK
+  with progress, verifies its SHA-256, and hands it to the
+  Android installer; daily launch check, prompt at most once
+  per version.
+- Chunk 19 — Remote hosts open in the account's home directory;
+  Argon2id crypto moved off the UI isolate (the "app appears
+  locked up" fix); Random.secure salts/nonces.
+- Chunk 18 — Download crash fix (Kotlin bridges read numeric
+  channel args as Number) and "Upload to server…" on device
+  files.
+- Chunk 17 — Edit servers in place from the browser and
+  Settings; the Add Host form warns about the 2-server free
+  limit before it is filled in.
+- Chunks 01–16 — the MVP core: vault + hosts + keys, SFTP and
+  local browsing, transfer engine and Transfers sheet, module
+  system with the Terminal module, Frostline and Neovim Dark
+  themes, dashboard browser, splash/loading states.
+
+---
+
+*Source: Leverine/Leverine-File-Handler@3c51ed8 — `CHANGELOG.md`.*

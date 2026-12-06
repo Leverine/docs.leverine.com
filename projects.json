@@ -79,6 +79,17 @@
       "last_synced": "2026-12-06"
     },
     {
+      "slug": "threshold",
+      "name": "Threshold",
+      "category": "game",
+      "description": "Threshold \u2014 the native Quest port of Threshold XR, the passthrough horror game where anything you look away from walks toward you.",
+      "repository": "Leverine/Leverine-Threshold",
+      "defaultVersion": "0.1.0",
+      "url": "/threshold",
+      "source_commit": "47851a5303e80dacec7646c373062edc65993d6c",
+      "last_synced": "2026-12-06"
+    },
+    {
       "slug": "threshold-xr",
       "name": "Threshold XR",
       "category": "game",

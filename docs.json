@@ -43,7 +43,8 @@
           "file-handler/index",
           "file-handler/user-guide",
           "file-handler/core",
-          "file-handler/module-contract"
+          "file-handler/module-contract",
+          "file-handler/changelog"
         ]
       },
       {
@@ -66,6 +67,12 @@
         "group": "Carve (pre-release)",
         "pages": [
           "carve/plan"
+        ]
+      },
+      {
+        "group": "Threshold",
+        "pages": [
+          "threshold/index"
         ]
       },
       {
