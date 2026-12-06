@@ -28,6 +28,7 @@ import argparse
 import datetime
 import json
 import os
+import posixpath
 import re
 import shutil
 import subprocess
@@ -461,6 +462,42 @@ def notes_to_components(md):
     return "\n".join(out)
 
 
+IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".ico"}
+
+
+def resolve_relative_link(project, current_file, path):
+    """Resolve a relative link target from a Markdown source page.
+
+    Returns ("page", portal_url) when the target is another page in the
+    project's page_map, ("file", external_url) when the target is a file
+    that exists in the source checkout but is not a portal page (images
+    via raw.githubusercontent.com, documents via the GitHub blob view,
+    both pinned to the synced commit), or None when it cannot be
+    resolved (validation then reports it, as before)."""
+    if not path or path.startswith(("http://", "https://", "mailto:", "/")):
+        return None
+    docs = project["docs"]
+    cur_dir = posixpath.dirname(current_file)
+    resolved = posixpath.normpath(
+        posixpath.join(cur_dir, path) if cur_dir else path)
+    page_map = docs["page_map"]
+    slug = page_map.get(resolved, page_map.get(posixpath.basename(resolved)))
+    if slug is not None:
+        return ("page", "/" + project["path"].strip("/") + "/" + slug)
+    src_dir = Path(docs["local_checkout"]).expanduser() / docs["source"]
+    if (src_dir / resolved).is_file():
+        source = docs["source"].strip("/")
+        checkout_rel = (resolved if source in ("", ".")
+                        else source + "/" + resolved)
+        sha = project.get("_sha", "HEAD")
+        if Path(resolved).suffix.lower() in IMAGE_EXTS:
+            return ("file", "https://raw.githubusercontent.com/"
+                    f"{project['repository']}/{sha}/{checkout_rel}")
+        return ("file", f"https://github.com/{project['repository']}"
+                f"/blob/{sha}/{checkout_rel}")
+    return None
+
+
 def rewrite_links(md, project, current_file, heads_by_file):
     page_map = project["docs"]["page_map"]
     base = "/" + project["path"].strip("/")
@@ -497,6 +534,12 @@ def rewrite_links(md, project, current_file, heads_by_file):
             return f"[{text}]({url})" if url else m.group(0)
         if path in ("../index.html", "../"):
             return f"[{text}](/)"
+        hit = resolve_relative_link(project, current_file, path)
+        if hit is not None:
+            kind, url = hit
+            if kind == "page" and fragment:
+                url += fragment
+            return f"[{text}]({url})"
         return m.group(0)
 
     return re.sub(r"\[([^\]]+)\]\(([^)]+)\)", repl, md)
@@ -541,7 +584,11 @@ def convert_page(project, src_path, heads_by_file):
             md = md.replace(f"@@BLOCK{i}@@", acc)
         title = h1
     md = notes_to_components(md)
-    md = rewrite_links(md, project, src_path.name, heads_by_file)
+    src_dir = (Path(project["docs"]["local_checkout"]).expanduser()
+               / project["docs"]["source"])
+    md = rewrite_links(md, project,
+                       src_path.relative_to(src_dir).as_posix(),
+                       heads_by_file)
     md = apply_prose_replacements(md)
     md = refresh_versions(md)
     title = rename_text(title)
@@ -701,14 +748,19 @@ def cmd_run(slug):
         if p.suffix == ".html":
             heads_by_file[p.name] = extract_page(p.read_text(encoding="utf-8"))[2]
     page_map = project["docs"]["page_map"]
+    project["_sha"] = sha
     pages = []
     for p in kept:
         title, desc, md = convert_page(project, p, heads_by_file)
-        src_rel = f"{project['docs']['source']}/{p.name}"
+        src_rel = p.relative_to(checkout).as_posix()
         fm = build_frontmatter(project, title, desc, src_rel, sha)
         prov = (f"\n\n---\n\n*Source: {project['repository']}@{sha[:7]}"
                 f" — `{src_rel}`.*\n")
-        pages.append({"slug": page_map[p.name], "title": title, "desc": desc,
+        rel_src = p.relative_to(_src_dir).as_posix()
+        slug = page_map.get(rel_src, page_map.get(p.name))
+        if slug is None:
+            raise SystemExit(f"no page_map entry for {rel_src}")
+        pages.append({"slug": slug, "title": title, "desc": desc,
                       "mdx": fm + "\n" + md.strip() + prov})
     order = project["docs"]["nav"]["order"]
     pages.sort(key=lambda p: order.index(p["slug"]))
