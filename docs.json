@@ -30,6 +30,31 @@
           "bunnybridge/faq",
           "bunnybridge/for-agents"
         ]
+      },
+      {
+        "group": "File Handler",
+        "pages": [
+          "file-handler/user-guide"
+        ]
+      },
+      {
+        "group": "Leverine Licensing",
+        "pages": [
+          "licensing/packages",
+          "licensing/licence-verify"
+        ]
+      },
+      {
+        "group": "Licensing Client",
+        "pages": [
+          "licensing-client/index"
+        ]
+      },
+      {
+        "group": "Threshold XR",
+        "pages": [
+          "threshold-xr/index"
+        ]
       }
     ],
     "global": {

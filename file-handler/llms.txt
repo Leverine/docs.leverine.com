@@ -1,0 +1,10 @@
+# File Handler
+
+> Leverine File Handler — the mobile file manager: an encrypted vault, browsing, and real background transfers between your devices.
+
+Documentation: https://docs.leverine.com/file-handler
+Source: Leverine/Leverine-File-Handler@3c51ed8
+
+## Pages
+
+- [File Handler — User Guide](/file-handler/user-guide): Leverine File Handler — the mobile file manager: an encrypted vault, browsing, and real background transfers between your devices.

@@ -1,0 +1,20 @@
+---
+title: packages/ — the integration contract, in code
+description: Leverine Licensing — licence keys, activation, and verification for Leverine
+  products, signed with ML-DSA.
+source_repo: Leverine/Leverine-Licensing
+source_path: packages/README.md
+source_commit: 7ac3cc9b01e22b73b5c4be8ce1976c11c6391dd1
+synced_at: '2026-12-06'
+---
+
+# packages/ — the integration contract, in code
+
+Part 2 of docs/PLAN.md: the pieces an integrating app consumes.
+
+- `licence-verify/` — the reference validation library: offline ML-DSA-65 token verification against the deployment’s public keys, with licence state derived from the token and the clock (never a stored flag). Built in L1.
+- `conformance/` — the published test vectors every client implementation must classify correctly. In L1 these live as the repo’s `test/conformance.test.ts`, exercised against both the issuer and `licence-verify`; they graduate to a standalone vectors package when the first external integrator lands.
+
+---
+
+*Source: Leverine/Leverine-Licensing@7ac3cc9 — `packages/README.md`.*

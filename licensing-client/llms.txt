@@ -1,0 +1,10 @@
+# Leverine Licensing Client
+
+> The reusable Kotlin licensing client library: licence activation, ML-DSA verification, and encrypted on-device storage for Leverine Android apps.
+
+Documentation: https://docs.leverine.com/licensing-client
+Source: Leverine/leverine-licensing-client@e078fc4
+
+## Pages
+
+- [leverine-licensing-client](/licensing-client/index): The reusable Kotlin licensing client library: licence activation, ML-DSA verification, and encrypted on-device storage for Leverine Android apps.

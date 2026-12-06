@@ -11,6 +11,86 @@
       "url": "/bunnybridge",
       "source_commit": "902c77cf2fd91e0867c0bcd98326ce865b87bd07",
       "last_synced": "2026-12-06"
+    },
+    {
+      "slug": "file-handler",
+      "name": "File Handler",
+      "category": "software",
+      "description": "Leverine File Handler \u2014 the mobile file manager: an encrypted vault, browsing, and real background transfers between your devices.",
+      "repository": "Leverine/Leverine-File-Handler",
+      "defaultVersion": "0.4.0",
+      "url": "/file-handler",
+      "source_commit": "3c51ed8a4ac01f5821d53fadbb367a28448ec43b",
+      "last_synced": "2026-12-06"
+    },
+    {
+      "slug": "licensing",
+      "name": "Leverine Licensing",
+      "category": "service",
+      "description": "Leverine Licensing \u2014 licence keys, activation, and verification for Leverine products, signed with ML-DSA.",
+      "repository": "Leverine/Leverine-Licensing",
+      "defaultVersion": "0.4.5",
+      "url": "/licensing",
+      "source_commit": "7ac3cc9b01e22b73b5c4be8ce1976c11c6391dd1",
+      "last_synced": "2026-12-06"
+    },
+    {
+      "slug": "licensing-client",
+      "name": "Leverine Licensing Client",
+      "category": "software",
+      "description": "The reusable Kotlin licensing client library: licence activation, ML-DSA verification, and encrypted on-device storage for Leverine Android apps.",
+      "repository": "Leverine/leverine-licensing-client",
+      "defaultVersion": "0.1.0",
+      "url": "/licensing-client",
+      "source_commit": "e078fc48c4d332355697f9ea3714d784e2519a8c",
+      "last_synced": "2026-12-06"
+    },
+    {
+      "slug": "capture-vault",
+      "name": "Capture Vault",
+      "category": "software",
+      "description": "Capture Vault \u2014 a Quest app that moves headset captures to your own destinations, with every copy verified before anything is deleted.",
+      "repository": "Leverine/Capture-Vault",
+      "defaultVersion": "0.3.0",
+      "url": "/capture-vault"
+    },
+    {
+      "slug": "carve",
+      "name": "Carve",
+      "category": "game",
+      "description": "CARVE \u2014 a VR surf game, currently pre-release. This is its plan of record.",
+      "repository": "Leverine/Leverine-Carve",
+      "defaultVersion": "pre-release",
+      "url": "/carve"
+    },
+    {
+      "slug": "launcher",
+      "name": "Leverine Launcher",
+      "category": "software",
+      "description": "Leverine Launcher \u2014 the home-screen launcher that brings Leverine apps and devices together.",
+      "repository": "Leverine/Leverine-Launcher",
+      "defaultVersion": "0.2.0",
+      "url": "/launcher"
+    },
+    {
+      "slug": "threshold",
+      "name": "Threshold",
+      "category": "game",
+      "description": "Threshold \u2014 the native Quest port of Threshold XR, the passthrough horror game where anything you look away from walks toward you.",
+      "repository": "Leverine/Leverine-Threshold",
+      "defaultVersion": "0.1.0",
+      "url": "/threshold"
+    },
+    {
+      "slug": "threshold-xr",
+      "name": "Threshold XR",
+      "category": "game",
+      "description": "Threshold XR \u2014 the original WebXR horror experience: what you look away from walks toward you.",
+      "repository": "DTRHnet/Threshold-XR",
+      "defaultVersion": "0.1.0",
+      "url": "/threshold-xr",
+      "source_commit": "12cd7222bd8e0ed72d9a508497c013f8f47eeea4",
+      "last_synced": "2026-12-06"
     }
   ]
 }

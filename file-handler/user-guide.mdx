@@ -1,0 +1,113 @@
+---
+title: File Handler — User Guide
+description: 'Leverine File Handler — the mobile file manager: an encrypted vault,
+  browsing, and real background transfers between your devices.'
+source_repo: Leverine/Leverine-File-Handler
+source_path: docs/user-guide/USER_GUIDE.md
+source_commit: 3c51ed8a4ac01f5821d53fadbb367a28448ec43b
+synced_at: '2026-12-06'
+---
+
+# File Handler — User Guide
+
+**File Handler** (by Leverine) is a file manager for Android and iOS built around SSH/SFTP access to your own servers. Browse remote machines and this device side by side, move files between them, and keep your keys and credentials in an encrypted vault that never leaves the device. There is no account and no cloud in the middle.
+
+This guide covers version **0.1.1**.
+
+![The main screen](https://raw.githubusercontent.com/Leverine/Leverine-File-Handler/3c51ed8a4ac01f5821d53fadbb367a28448ec43b/docs/user-guide/images/01-first-screen.png) *The main screen. Pick a host to start browsing, or add a new one.*
+
+## First run
+
+Open the app and you land on the main screen. The top bar has two buttons: **Add Host** (+) and **Settings** (gear). In the middle is the host selector — tap it to choose where you want to browse.
+
+Your hosts, SSH keys and settings are stored in an encrypted vault on the device. Nothing about your servers is sent anywhere else.
+
+## Adding a server
+
+1.  Tap **Add Host** (+).
+2.  Fill in a name, the hostname or IP address, port (22 is the usual SSH port), and your username.
+3.  Choose how to sign in: a password, or an SSH key (see [SSH keys](#ssh-keys) below — generate or import a key first, then pick it here).
+4.  Save. The host now appears in the host selector.
+
+The free version keeps up to **2 servers** (plus this device, which is always available). The app warns you before you hit the limit.
+
+To change a saved server later, open the host and tap the pencil (**Edit this server**), or go to **Settings → Hosts**.
+
+## Choosing a host
+
+![Choosing a host](https://raw.githubusercontent.com/Leverine/Leverine-File-Handler/3c51ed8a4ac01f5821d53fadbb367a28448ec43b/docs/user-guide/images/02-hosts.png) *The host selector. “This device” browses the phone’s own storage.*
+
+Tap the host selector to switch between:
+
+- **This device** — files on the phone itself.
+- Your saved servers — remote machines, over SSH/SFTP.
+
+Remote servers open in your account’s **home directory** on that machine, so you start where you’d expect.
+
+## Browsing
+
+![Browsing a folder](https://raw.githubusercontent.com/Leverine/Leverine-File-Handler/3c51ed8a4ac01f5821d53fadbb367a28448ec43b/docs/user-guide/images/03-browse.png) *Browsing “This device”. The breadcrumb is at the top; counts and Transfers are in the footer.*
+
+- Tap a folder to go into it. Tap a file to work with it.
+- The **breadcrumb** at the top shows where you are; tap the home button to jump back to the start directory.
+- The **⋮ menu** (top right of the file list) has sorting (name / size / modified / type), **New folder**, and **Refresh**.
+- The footer always shows how many items are in the folder and their total size.
+
+### Moving around (new in 0.1.1)
+
+- **Android Back goes back a folder**, not out of the app. It only leaves the app when you’re at the first folder you opened.
+- **Swipe right** to go back a folder; **swipe left** to go forward again (when there is somewhere to go forward to).
+- The Android navigation bar is hidden while you browse, so it can’t be tapped by accident. **Swipe up from the bottom edge** to bring it back for a moment.
+
+### Selecting files
+
+- **Long-press** any file or folder (about half a second) to enter **select mode**. That item is selected.
+- In select mode, tap items to select or deselect them. The footer shows **“N selected · total size”**.
+- Tap **Done** in the footer (or press Back) to leave select mode.
+
+### File details and actions
+
+Tap the **ⓘ button** on a file’s row to open its details: type, size, modified time, permissions — and the actions for that file, such as **Download**, **Rename**, and **Delete**. On a file stored on this device, **Upload to server…** sends it to the host you’re connected to.
+
+## Transfers
+
+![The browse footer](https://raw.githubusercontent.com/Leverine/Leverine-File-Handler/3c51ed8a4ac01f5821d53fadbb367a28448ec43b/docs/user-guide/images/04-footer-transfers.png) *The footer: item counts on the left, the Transfers chip on the right.*
+
+Downloads and uploads run in the background. Tap **Transfers** in the footer — bottom right, on the same line as the item counts — to watch progress and review finished transfers. In select mode that spot shows **Done** instead; it flips back to Transfers when you leave select mode.
+
+## SSH keys
+
+Open **Settings → SSH Keys** to generate a new key pair, import an existing key, or remove one. Keys are generated and stored on the device, inside the vault, and never leave it. To use a key, edit the host and choose key sign-in with that key.
+
+## Settings
+
+![Settings](https://raw.githubusercontent.com/Leverine/Leverine-File-Handler/3c51ed8a4ac01f5821d53fadbb367a28448ec43b/docs/user-guide/images/07-settings.png) *Settings: Hosts, SSH Keys, Appearance, App updates, About.*
+
+- **Hosts** — edit or remove saved hosts.
+- **SSH Keys** — generate, import and remove keys.
+- **Appearance** — theme: system, light or dark.
+- **App updates** — see below.
+- **About** — version information.
+
+## App updates
+
+File Handler can update itself from the Leverine homelab — no app store needed for sideloaded builds.
+
+- **Settings → App updates** shows your current version and a **Check now** button. The app also checks on its own about once a day.
+- When a newer version exists, the app downloads it, **verifies the download against a published checksum**, and hands it to the Android installer. Android may ask you to allow installs from File Handler the first time.
+- If a check fails, you’re not connected to a network that can reach the update address — try again on your home network.
+
+## Modules
+
+The core of File Handler — the vault, browsing, and the transfer engine — is free. Extra abilities are **modules**: one-time purchases, no subscriptions.
+
+- **Terminal** — a full SSH terminal.
+- **Discover** — find servers and services on your network.
+- **Sync & Automate** — scheduled and rule-based syncing.
+- **Media** — media-focused browsing and playback.
+
+Modules are built into the app and unlocked in place; nothing is downloaded to enable them.
+
+---
+
+*Source: Leverine/Leverine-File-Handler@3c51ed8 — `docs/user-guide/USER_GUIDE.md`.*

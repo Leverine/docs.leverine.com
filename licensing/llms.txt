@@ -1,0 +1,11 @@
+# Leverine Licensing
+
+> Leverine Licensing — licence keys, activation, and verification for Leverine products, signed with ML-DSA.
+
+Documentation: https://docs.leverine.com/licensing
+Source: Leverine/Leverine-Licensing@7ac3cc9
+
+## Pages
+
+- [packages/ — the integration contract, in code](/licensing/packages): Leverine Licensing — licence keys, activation, and verification for Leverine products, signed with ML-DSA.
+- [@leverine/licence-verify](/licensing/licence-verify): Leverine Licensing — licence keys, activation, and verification for Leverine products, signed with ML-DSA.

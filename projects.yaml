@@ -70,3 +70,207 @@ projects:
           - troubleshooting
           - faq
           - for-agents
+  # ------------------------------------------------------------------
+  # Widening slate (2026-12-06, branch docs-slate). Every entry below is
+  # publish: true on this branch only, per Kev's go-ahead; main never
+  # carries these flags until he merges. The privacy gate still decides
+  # page by page: files named in a project's gate-excluded comment
+  # failed the source scan on 2026-12-06 and stay out of the include
+  # list until the sources are scrubbed or Kev amends the gate. Hit
+  # detail lives in the run report (goal workspace,
+  # files/ingestion-report-slate-run-2026-12-06.md).
+  - slug: file-handler
+    name: File Handler
+    category: software
+    status: published
+    publish: true
+    repository: Leverine/Leverine-File-Handler
+    defaultVersion: "0.4.0"
+    path: file-handler
+    description: "Leverine File Handler — the mobile file manager: an encrypted vault, browsing, and real background transfers between your devices."
+    docs:
+      source: docs/user-guide
+      local_checkout: ~/leverine-docs-src/Leverine-File-Handler
+      include:
+        - USER_GUIDE.md
+      # Gate-excluded 2026-12-06 (outside this source dir, recorded
+      # here): README.md (personal-data), CHANGELOG.md (personal-data,
+      # machine-hostname, email-address), docs/core.md (personal-data),
+      # docs/module-contract.md (personal-data). The rest of the repo
+      # is build-internal (chunk briefs, journals) and stays out by
+      # allowlist.
+      exclude: []
+      page_map:
+        USER_GUIDE.md: user-guide
+      nav:
+        group: File Handler
+        order:
+          - user-guide
+  - slug: licensing
+    name: Leverine Licensing
+    category: service
+    status: published
+    publish: true
+    repository: Leverine/Leverine-Licensing
+    defaultVersion: "0.4.5"
+    path: licensing
+    description: "Leverine Licensing — licence keys, activation, and verification for Leverine products, signed with ML-DSA."
+    docs:
+      source: packages
+      local_checkout: ~/leverine-docs-src/Leverine-Licensing
+      include:
+        - README.md
+        - licence-verify/README.md
+      # Hard exclusions, decided before the scanner (outside this
+      # source dir, recorded here): docs/runbook-key-ceremony.md,
+      # docs/ops-inventory.md, docs/uptime-probe.md, all docs/journal*,
+      # docs/ferret-audit-2026-11-27.md, .agents/skills/**, and anything
+      # key-, seed-, token-, or webhook-related.
+      # Gate-excluded 2026-12-06: README.md (personal-data),
+      # docs/PLAN.md (personal-data), docs/catalogue-bunnybridge.md
+      # (personal-data).
+      exclude: []
+      page_map:
+        README.md: packages
+        licence-verify/README.md: licence-verify
+      nav:
+        group: Leverine Licensing
+        order:
+          - packages
+          - licence-verify
+  - slug: licensing-client
+    name: Leverine Licensing Client
+    category: software
+    status: published
+    publish: true
+    repository: Leverine/leverine-licensing-client
+    defaultVersion: "0.1.0"
+    path: licensing-client
+    description: "The reusable Kotlin licensing client library: licence activation, ML-DSA verification, and encrypted on-device storage for Leverine Android apps."
+    docs:
+      source: .
+      local_checkout: ~/leverine-docs-src/leverine-licensing-client
+      include:
+        - README.md
+      exclude: []
+      page_map:
+        README.md: index
+      nav:
+        group: Licensing Client
+        order:
+          - index
+  - slug: capture-vault
+    name: Capture Vault
+    category: software
+    status: published
+    publish: true
+    repository: Leverine/Capture-Vault
+    defaultVersion: "0.3.0"
+    path: capture-vault
+    description: "Capture Vault — a Quest app that moves headset captures to your own destinations, with every copy verified before anything is deleted."
+    docs:
+      source: docs
+      local_checkout: ~/leverine-docs-src/Capture-Vault
+      include:
+        - SPEC.md
+      exclude:
+        - "journal*"
+      page_map:
+        SPEC.md: spec
+      nav:
+        group: Capture Vault
+        order:
+          - spec
+  - slug: carve
+    name: Carve
+    category: game
+    status: published
+    publish: true
+    repository: Leverine/Leverine-Carve
+    defaultVersion: "pre-release"
+    path: carve
+    description: "CARVE — a VR surf game, currently pre-release. This is its plan of record."
+    docs:
+      source: .
+      local_checkout: ~/leverine-docs-src/Leverine-Carve
+      include:
+        - PLAN.md
+      exclude:
+        - JOURNAL.md
+        - README.md
+        - docs/FRAME-AUDIT.md
+      page_map:
+        PLAN.md: plan
+      nav:
+        group: "Carve (pre-release)"
+        order:
+          - plan
+  - slug: launcher
+    name: Leverine Launcher
+    category: software
+    status: published
+    publish: true
+    repository: Leverine/Leverine-Launcher
+    defaultVersion: "0.2.0"
+    path: launcher
+    description: "Leverine Launcher — the home-screen launcher that brings Leverine apps and devices together."
+    docs:
+      source: .
+      local_checkout: ~/leverine-docs-src/Leverine-Launcher
+      include:
+        - README.md
+      exclude:
+        - "docs/journal*"
+      page_map:
+        README.md: index
+      nav:
+        group: Leverine Launcher
+        order:
+          - index
+  - slug: threshold
+    name: Threshold
+    category: game
+    status: published
+    publish: true
+    repository: Leverine/Leverine-Threshold
+    defaultVersion: "0.1.0"
+    path: threshold
+    description: "Threshold — the native Quest port of Threshold XR, the passthrough horror game where anything you look away from walks toward you."
+    docs:
+      source: .
+      local_checkout: ~/leverine-docs-src/Leverine-Threshold
+      include:
+        - README.md
+      exclude:
+        - "docs/journal*"
+      page_map:
+        README.md: index
+      nav:
+        group: Threshold
+        order:
+          - index
+  - slug: threshold-xr
+    name: Threshold XR
+    category: game
+    status: published
+    publish: true
+    repository: DTRHnet/Threshold-XR
+    defaultVersion: "0.1.0"
+    path: threshold-xr
+    description: "Threshold XR — the original WebXR horror experience: what you look away from walks toward you."
+    docs:
+      source: .
+      local_checkout: ~/leverine-docs-src/Threshold-XR
+      include:
+        - README.md
+      # RUN-LAN.md is excluded by the plan. CHANGELOG.md is
+      # gate-excluded 2026-12-06 (personal-data, one hit).
+      exclude:
+        - RUN-LAN.md
+        - CHANGELOG.md
+      page_map:
+        README.md: index
+      nav:
+        group: Threshold XR
+        order:
+          - index
