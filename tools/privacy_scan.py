@@ -10,6 +10,16 @@ public download is a publishable fact in Leverine docs) and token
 *names* (names are identifiers the docs discuss openly; values are
 secrets). Flagging publishable facts would train operators to ignore
 the gate, which is how gates die.
+
+Amendment (Kev, 2026-12-06): the gate is amended NARROWLY. The
+standalone first name "Kev" no longer trips personal-data (it is the
+owner's public attribution style across Leverine documents). A short
+explicit allowlist of public contact addresses and the exact legal
+entity line are masked out before scanning (see PUBLIC_EMAILS /
+PUBLIC_STRINGS below). Everything else is unchanged in strength:
+personal mailboxes (any gmail or personal address) still fail, the
+bare town name outside the exact entity line still fails, and the
+full legal name still fails.
 """
 import re
 import sys
@@ -30,7 +40,7 @@ PATTERNS = [
      re.compile(r"\b(bunnybox|dtrh-imac1|dtrh-imac2|imac1|imac2)\b", re.I),
      "private machine hostname"),
     ("personal-data",
-     re.compile(r"\b(Kemptville|Patrick Street|Kevin Swain)\b|\bKev\b"),
+     re.compile(r"\b(Kemptville|Patrick Street|Kevin Swain)\b"),
      "personal data"),
     ("email-address",
      re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"),
@@ -57,11 +67,42 @@ PATTERNS = [
 ]
 
 
+# --- Kev's narrow amendment (2026-12-06) ---------------------------------
+# Public contact addresses for Leverine, published on live Leverine
+# pages. ONLY these exact addresses are allowed; any other email
+# (personal mailboxes included) still trips email-address.
+PUBLIC_EMAILS = (
+    "support@leverine.com",
+    "developer@leverine.com",
+    "development@leverine.com",
+)
+
+# Exact public strings that must not trip the gate. The legal entity
+# line as published on the Leverine privacy policy. The bare town name
+# anywhere else still trips personal-data.
+PUBLIC_STRINGS = (
+    "Leverine, Kemptville, Ontario, Canada",
+)
+
+
+def _mask_public(text):
+    """Replace allowlisted public literals with inert placeholders.
+
+    Replacements are single-line, so hit line numbers stay true. The
+    placeholders contain no '@' and no flagged word.
+    """
+    for literal in PUBLIC_STRINGS:
+        text = text.replace(literal, "PUBLIC-ENTITY-LINE")
+    for address in PUBLIC_EMAILS:
+        text = text.replace(address, "PUBLIC-EMAIL")
+    return text
+
+
 def scan_text(text, source="<text>"):
     """Return a list of hit dicts. Excerpts are masked: a report about a
     leak must not become a second copy of the leak."""
     hits = []
-    lines = text.split("\n")
+    lines = _mask_public(text).split("\n")
     for pid, rx, why in PATTERNS:
         for i, line in enumerate(lines, 1):
             for m in rx.finditer(line):

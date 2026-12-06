@@ -190,6 +190,39 @@ def cmd_selftest():
         ok = False
         for h in clean_hits:
             print(f"    FALSE POSITIVE {h['pattern']} line {h['line']}")
+    # Kev's narrow gate amendment (2026-12-06): the allowlist must
+    # pass both ways — allowed public literals produce zero hits,
+    # while a personal mailbox, the bare town name outside the entity
+    # line, and the full legal name still fail. Strings are assembled
+    # from fragments, like the plants above, so no flagged literal
+    # lands in this repo.
+    allow_pass = {
+        "first-name attribution": "decided by " + "K" + "ev, 2026-12-02",
+        "public contact email": "contact " + "support" + "@" + "leverine.com",
+        "second public email": "written by " + "developer" + "@" + "leverine.com",
+        "entity line": "Leverine, " + "Kempt" + "ville, Ontario, Canada",
+    }
+    for label, text in allow_pass.items():
+        hits = scan_text(text, "selftest-allowlist")
+        status = "pass" if not hits else "FAIL"
+        if hits:
+            ok = False
+        print(f"  allowlist {label:<26} {status}")
+    allow_block = {
+        "personal mailbox": ("mail " + "someone" + "@" + "gmail" + ".com",
+                             "email-address"),
+        "unlisted leverine address": ("mail " + "sales" + "@" + "leverine.com",
+                                      "email-address"),
+        "bare town name": ("near " + "Kempt" + "ville", "personal-data"),
+        "full legal name": ("owned by " + "Kevin" + " " + "Swain",
+                            "personal-data"),
+    }
+    for label, (text, pid) in allow_block.items():
+        caught = {h["pattern"] for h in scan_text(text, "selftest-allowlist")}
+        status = "blocked" if pid in caught else "FAIL"
+        if pid not in caught:
+            ok = False
+        print(f"  allowlist {label:<26} {status}")
     if not selftest_publish_gate():
         ok = False
     print("SELFTEST", "PASS" if ok else "FAIL")
