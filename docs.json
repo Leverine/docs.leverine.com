@@ -1,20 +1,29 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
-  "name": "Mintlify Starter Kit",
+  "name": "Leverine Docs",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#0F2A5C",
+    "light": "#8DB8E8",
+    "dark": "#0F2A5C"
   },
   "favicon": "/favicon.svg",
   "navigation": {
     "pages": [
       {
-        "group": "Getting Started",
+        "group": "Leverine Docs",
         "pages": [
-          "index",
-          "quickstart"
+          "index"
+        ]
+      },
+      {
+        "group": "Leverine Licensing",
+        "pages": [
+          "licensing/index",
+          "licensing/packages",
+          "licensing/licence-verify",
+          "licensing/catalogue-bunnybridge",
+          "licensing/plan"
         ]
       },
       {
@@ -32,12 +41,6 @@
         ]
       },
       {
-        "group": "Licensing Client",
-        "pages": [
-          "licensing-client/index"
-        ]
-      },
-      {
         "group": "File Handler",
         "pages": [
           "file-handler/index",
@@ -48,13 +51,9 @@
         ]
       },
       {
-        "group": "Leverine Licensing",
+        "group": "Licensing Client",
         "pages": [
-          "licensing/index",
-          "licensing/packages",
-          "licensing/licence-verify",
-          "licensing/catalogue-bunnybridge",
-          "licensing/plan"
+          "licensing-client/index"
         ]
       },
       {
@@ -64,9 +63,9 @@
         ]
       },
       {
-        "group": "Carve (pre-release)",
+        "group": "Leverine Launcher",
         "pages": [
-          "carve/plan"
+          "launcher/index"
         ]
       },
       {
@@ -83,43 +82,29 @@
         ]
       },
       {
-        "group": "Leverine Launcher",
+        "group": "Carve (pre-release)",
         "pages": [
-          "launcher/index"
+          "carve/plan"
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
+    ]
   },
   "logo": {
     "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
+    "dark": "/logo/dark.svg",
+    "href": "/"
   },
   "navbar": {
     "links": [
       {
+        "href": "/#project-directory",
+        "label": "All projects"
+      },
+      {
         "label": "Support",
-        "href": "mailto:support@mintlify.com"
+        "href": "mailto:support@leverine.com"
       }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://app.mintlify.com"
-    }
+    ]
   },
   "contextual": {
     "options": [
@@ -134,10 +119,101 @@
     ]
   },
   "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
+    "links": [
+      {
+        "header": "Leverine Docs",
+        "items": [
+          {
+            "label": "All projects",
+            "href": "/"
+          },
+          {
+            "label": "Project registry (projects.json)",
+            "href": "/projects.json"
+          },
+          {
+            "label": "llms.txt",
+            "href": "/llms.txt"
+          }
+        ]
+      },
+      {
+        "header": "Contact",
+        "items": [
+          {
+            "label": "Support",
+            "href": "mailto:support@leverine.com"
+          },
+          {
+            "label": "Developers",
+            "href": "mailto:developer@leverine.com"
+          }
+        ]
+      }
+    ]
+  },
+  "description": "Documentation for Leverine services, software, and games.",
+  "appearance": {
+    "default": "light",
+    "strict": false
+  },
+  "background": {
+    "color": {
+      "light": "#F2F4F7",
+      "dark": "#0A1A38"
     }
+  },
+  "seo": {
+    "metatags": {
+      "canonical": "https://docs.leverine.com",
+      "og:site_name": "Leverine Docs",
+      "og:type": "website",
+      "og:locale": "en_US",
+      "twitter:card": "summary_large_image"
+    },
+    "indexing": "navigable"
+  },
+  "styling": {
+    "eyebrows": "breadcrumbs",
+    "codeblocks": {
+      "theme": {
+        "light": "github-light",
+        "dark": "github-dark"
+      }
+    }
+  },
+  "redirects": [
+    {
+      "source": "/quickstart",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/capture-vault",
+      "destination": "/capture-vault/spec",
+      "permanent": false
+    },
+    {
+      "source": "/carve",
+      "destination": "/carve/plan",
+      "permanent": false
+    }
+  ],
+  "errors": {
+    "404": {
+      "redirect": false,
+      "title": "Page not found",
+      "description": "This page doesn't exist or has moved. Search the docs, or go to the [Leverine Docs home](/) to browse all projects."
+    }
+  },
+  "thumbnails": {
+    "appearance": "light",
+    "surface": "neutral",
+    "eyebrow": {
+      "source": "group"
+    }
+  },
+  "metadata": {
+    "timestamp": true
   }
 }
