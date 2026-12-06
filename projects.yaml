@@ -1,0 +1,61 @@
+# Leverine Docs — project registry.
+#
+# This file is the ingestion pipeline's only configuration. It is
+# allowlist-first: a project publishes only the files matched by its
+# docs.include list and not matched by docs.exclude. A project with no
+# entry here publishes nothing, and a new project starts unpublished.
+# status records intent: published | planned | internal | excluded —
+# non-published projects stay in the registry with their reason, so the
+# registry doubles as the record of what we chose not to publish.
+projects:
+  - slug: bunnybridge
+    name: BunnyBridge
+    category: software # service | software | game
+    status: published
+    repository: Leverine/Leverine-BunnyBridge
+    defaultVersion: "0.4.10"
+    path: bunnybridge
+    description: "BunnyBridge turns an Android phone into a secure bridge that AI agents and chatbots can run commands through."
+    docs:
+      # Source directory inside the source repository. For BunnyBridge the
+      # publishable corpus is the generation-1 site pages (already public,
+      # already privacy-scanned once); the pipeline re-scans on every run.
+      source: docs/site/BunnyBridge
+      # Local checkout of the source repository used by the sync step.
+      local_checkout: ~/leverine-bunnybridge-docs
+      include:
+        - index.html
+        - getting-started.html
+        - door1.html
+        - door2.html
+        - api-reference.html
+        - security.html
+        - troubleshooting.html
+        - faq.html
+        - for-agents.html
+      exclude:
+        - "**/journal*"
+        - "**/.env*"
+      # Source file -> portal page slug (under the project's path).
+      page_map:
+        index.html: index
+        getting-started.html: getting-started
+        door1.html: tunnel-1
+        door2.html: tunnel-2
+        api-reference.html: api-reference
+        security.html: security
+        troubleshooting.html: troubleshooting
+        faq.html: faq
+        for-agents.html: for-agents
+      nav:
+        group: BunnyBridge
+        order:
+          - index
+          - getting-started
+          - tunnel-1
+          - tunnel-2
+          - api-reference
+          - security
+          - troubleshooting
+          - faq
+          - for-agents
