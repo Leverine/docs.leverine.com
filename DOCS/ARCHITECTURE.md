@@ -27,7 +27,7 @@ written in the portal. Four layers, separately versioned:
   plus per-project source rules (include/exclude, page mapping, nav).
 - **Content** — the source repositories, untouched by the pipeline.
 - **Build** — `tools/ingest.py`, a Python script that runs on a
-  workstation (imac2), never on the Pi.
+  workstation, never on the Pi.
 
 Publishing happens through git only: the pipeline commits MDX +
 `docs.json` changes, a human pushes, and Mintlify's GitHub App deploys
@@ -157,7 +157,7 @@ ships a version worth splitting, not before.
 - Today: generation 1 (hand-built static site) serves
   docs.leverine.com from the Pi. It stays live and untouched until
   cutover.
-- Cutover (P3, Kev-gated): DNS moves to Mintlify against an
+- Cutover (P3, owner-gated): DNS moves to Mintlify against an
   already-live deployment; `docs.json` redirects carry the legacy
   URLs (e.g. `/BunnyBridge/door1.html`) to their portal paths; the Pi
   vhost is frozen as a restorable backup (move, never delete).
